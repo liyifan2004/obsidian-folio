@@ -116,8 +116,8 @@
 
 ## 🔧 兼容性
 
-- Obsidian v1.8.7+
-- 桌面端：Windows、macOS、Linux · 支持移动端（`isDesktopOnly: false`）
+- Obsidian v1.13.0+
+- 仅支持桌面端：Windows、macOS、Linux。MultiFolio 需要把工作区分成并排的多栏窗格，依赖桌面布局，不支持移动端。
 - 支持编辑、预览、源码模式
 - 兼容所有 Markdown 内容
 

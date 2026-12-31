@@ -1,4 +1,4 @@
-# Vue Synchronisée Double Volet
+# MultiFolio
 
 Un plugin Obsidian qui permet une expérience de lecture/écriture synchronisée en deux ou trois volets. Visualisez l'écran actuel et le contenu adjacent simultanément avec un défilement parfaitement synchronisé.
 
@@ -33,13 +33,17 @@ Un plugin Obsidian qui permet une expérience de lecture/écriture synchronisée
 
 ### Depuis les Plugins Communautaires Obsidian
 1. Ouvrir Paramètres → Plugins communautaires
-2. Rechercher "Dual Pane Sync View"
+2. Rechercher "MultiFolio"
 3. Installer et Activer
 
 ### Installation Manuelle
 1. Télécharger la dernière version depuis GitHub
 2. Extraire dans `.obsidian/plugins/`
 3. Activer dans Paramètres → Plugins communautaires
+
+### Configuration requise
+- Obsidian 1.13.0 ou version ultérieure
+- Bureau uniquement : MultiFolio divise l'espace de travail en volets côte à côte, ce qui nécessite la disposition de bureau. Il n'est pas disponible sur mobile.
 
 ## 🚀 Utilisation
 

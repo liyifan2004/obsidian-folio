@@ -1,4 +1,4 @@
-# Dual Pane Sync View
+# MultiFolio
 
 An Obsidian plugin that enables synchronized dual-pane or triple-pane reading/writing experience. View current screen and adjacent content simultaneously with perfectly synchronized scrolling.
 
@@ -33,13 +33,17 @@ An Obsidian plugin that enables synchronized dual-pane or triple-pane reading/wr
 
 ### From Obsidian Community Plugins
 1. Open Settings → Community Plugins
-2. Search for "Dual Pane Sync View"
+2. Search for "MultiFolio"
 3. Install and Enable
 
 ### Manual Installation
 1. Download the latest release from GitHub
 2. Extract to `.obsidian/plugins/`
 3. Enable in Settings → Community Plugins
+
+### Requirements
+- Obsidian 1.13.0 or later
+- Desktop only: MultiFolio splits the workspace into side-by-side panes, which requires the desktop layout. It is not available on mobile.
 
 ## 🚀 Usage
 

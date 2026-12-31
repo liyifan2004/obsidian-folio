@@ -1,4 +1,4 @@
-# Doppelfenster-Synchronisierte Ansicht
+# MultiFolio
 
 Ein Obsidian-Plugin, das eine synchronisierte Lese-/Schreiberfahrung mit zwei oder drei Fenstern ermöglicht. Zeigen Sie den aktuellen Bildschirm und den benachbarten Inhalt gleichzeitig mit perfekt synchronisiertem Scrollen an.
 
@@ -33,13 +33,17 @@ Ein Obsidian-Plugin, das eine synchronisierte Lese-/Schreiberfahrung mit zwei od
 
 ### Aus den Obsidian Community Plugins
 1. Einstellungen → Community-Plugins öffnen
-2. Nach "Dual Pane Sync View" suchen
+2. Nach "MultiFolio" suchen
 3. Installieren und Aktivieren
 
 ### Manuelle Installation
 1. Neueste Version von GitHub herunterladen
 2. Nach `.obsidian/plugins/` extrahieren
 3. In Einstellungen → Community-Plugins aktivieren
+
+### Voraussetzungen
+- Obsidian 1.13.0 oder neuer
+- Nur Desktop: MultiFolio teilt den Arbeitsbereich in nebeneinanderliegende Fenster auf und benötigt daher das Desktop-Layout. Auf Mobilgeräten ist es nicht verfügbar.
 
 ## 🚀 Verwendung
 

@@ -92,8 +92,8 @@ Interface language is automatically detected from Obsidian settings (English, �
 
 ## Compatibility
 
-- Obsidian v1.8.7+
-- Desktop: Windows, macOS, Linux · Mobile supported (`isDesktopOnly: false`)
+- Obsidian v1.13.0+
+- Desktop only: Windows, macOS, Linux. MultiFolio splits the workspace into side-by-side panes, which requires the desktop layout — mobile is not supported.
 - Supports Edit, Preview, and Source modes
 - Works with all Markdown content
 
