@@ -21,7 +21,6 @@ export default class DualPaneSyncPlugin extends Plugin {
 	settings: DualPanePluginSettings;
 	followMode: DualPaneFollowMode;
 	private ribbonEl: HTMLElement | null = null;
-	private statusBarEl: HTMLElement | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -99,23 +98,6 @@ export default class DualPaneSyncPlugin extends Plugin {
 			this.showModeMenu(evt);
 		});
 		this.ribbonEl.setAttribute('aria-pressed', 'false');
-
-		// ========== 状态栏项 ==========
-		const statusBarEl = this.addStatusBarItem();
-		statusBarEl.addClass('multifolio-status');
-		statusBarEl.setAttribute('role', 'button');
-		statusBarEl.setAttribute('tabindex', '0');
-		statusBarEl.setAttribute('aria-label', t('cmdStop'));
-		this.registerDomEvent(statusBarEl, 'click', () => {
-			this.followMode.stopFollowMode();
-		});
-		this.registerDomEvent(statusBarEl, 'keydown', (evt: KeyboardEvent) => {
-			if (evt.key === 'Enter' || evt.key === ' ') {
-				evt.preventDefault();
-				this.followMode.stopFollowMode();
-			}
-		});
-		this.statusBarEl = statusBarEl;
 		this.updateActiveState(this.followMode.isFollowing(), this.followMode.getCurrentMode());
 
 		// ========== 设置标签页 ==========
@@ -130,21 +112,21 @@ export default class DualPaneSyncPlugin extends Plugin {
 	}
 
 	/**
-	 * 把「当前是否在同步阅读、处于哪种模式」同步到 ribbon 图标与状态栏项。
+	 * 把「当前是否在同步阅读、处于哪种模式」同步到 ribbon 图标。
+	 *
+	 * 不新增状态栏项：宿主的 `.status-bar` 是 fixed 浮层（bottom:0; right:0），
+	 * 本插件再加文字项会把浮层向左加宽 60 CSS px，加重对右侧窗格底部正文的遮挡。
+	 * 状态改由 ribbon 激活态 + aria-pressed + 窗格标题角色后缀表达。
 	 */
 	private updateActiveState(active: boolean, mode: ViewMode): void {
-		if (this.ribbonEl) {
-			this.ribbonEl.toggleClass('multifolio-ribbon-active', active);
-			this.ribbonEl.setAttribute('aria-pressed', String(active));
-		}
-		if (this.statusBarEl) {
-			const label = active
-				? (mode === 'triple' ? t('statusTriple') : t('statusDual'))
-				: '';
-			this.statusBarEl.setText(label);
-			this.statusBarEl.toggleClass('multifolio-status-hidden', !active);
-			this.statusBarEl.setAttribute('aria-hidden', String(!active));
-		}
+		if (!this.ribbonEl) return;
+		this.ribbonEl.toggleClass('multifolio-ribbon-active', active);
+		this.ribbonEl.setAttribute('aria-pressed', String(active));
+		const modeLabel = mode === 'triple' ? t('menuTripleMode') : t('menuDualMode');
+		this.ribbonEl.setAttribute(
+			'aria-label',
+			active ? `${t('ribbonTooltip')} (${modeLabel})` : t('ribbonTooltip')
+		);
 	}
 
 	/**

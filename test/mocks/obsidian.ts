@@ -475,11 +475,16 @@ export class Setting {
 	}
 }
 
+/** 记录所有被创建出来的 Notice（测试断言提示文案用）。 */
+export const __notices: Notice[] = [];
+
 export class Notice {
 	constructor(
 		public message: string | DocumentFragment,
 		public timeout?: number
-	) {}
+	) {
+		__notices.push(this);
+	}
 
 	setMessage(message: string | DocumentFragment): this {
 		this.message = message;

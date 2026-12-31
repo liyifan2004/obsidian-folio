@@ -85,8 +85,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'main',
 		'paneRoleLeft': 'left',
 		'paneRoleRight': 'right',
-		'statusDual': 'Dual pane',
-		'statusTriple': 'Triple pane',
 		
 		// 工具栏
 		'ribbonTooltip': 'MultiFolio: multicolumn workspace',
@@ -147,8 +145,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': '主',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
-		'statusDual': '双栏模式',
-		'statusTriple': '三栏模式',
 		
 		// 工具栏
 		'ribbonTooltip': 'MultiFolio: 多栏工作区',
@@ -209,8 +205,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': '主',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
-		'statusDual': '雙欄模式',
-		'statusTriple': '三欄模式',
 		
 		// 工具列
 		'ribbonTooltip': 'MultiFolio: 多欄工作區',
@@ -272,8 +266,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'メイン',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
-		'statusDual': '2ペインモード',
-		'statusTriple': '3ペインモード',
 		
 		// リボン
 		'ribbonTooltip': 'MultiFolio: マルチカラムワークスペース',
@@ -335,8 +327,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': '메인',
 		'paneRoleLeft': '왼쪽',
 		'paneRoleRight': '오른쪽',
-		'statusDual': '2창 모드',
-		'statusTriple': '3창 모드',
 		
 		// 리본
 		'ribbonTooltip': 'MultiFolio: 다중 열 작업 공간',
@@ -398,8 +388,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'principal',
 		'paneRoleLeft': 'gauche',
 		'paneRoleRight': 'droite',
-		'statusDual': '2 volets',
-		'statusTriple': '3 volets',
 		
 		// Ruban
 		'ribbonTooltip': 'MultiFolio: espace de travail multicolonnes',
@@ -461,8 +449,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'Haupt',
 		'paneRoleLeft': 'links',
 		'paneRoleRight': 'rechts',
-		'statusDual': '2 Fenster',
-		'statusTriple': '3 Fenster',
 		
 		// Ribbon
 		'ribbonTooltip': 'MultiFolio: Mehrspaltiger Arbeitsbereich',
@@ -524,8 +510,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'principal',
 		'paneRoleLeft': 'izquierda',
 		'paneRoleRight': 'derecha',
-		'statusDual': '2 paneles',
-		'statusTriple': '3 paneles',
 		
 		// Cinta
 		'ribbonTooltip': 'MultiFolio: espacio de trabajo multicolumna',
@@ -587,8 +571,6 @@ const translations: Record<Language, Record<string, string>> = {
 		'paneRoleMain': 'رئيسي',
 		'paneRoleLeft': 'يسار',
 		'paneRoleRight': 'يمين',
-		'statusDual': 'نافذتان',
-		'statusTriple': 'ثلاث نوافذ',
 		
 		// الشريط
 		'ribbonTooltip': 'MultiFolio: مساحة عمل متعددة الأعمدة',
