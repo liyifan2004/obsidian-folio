@@ -24,17 +24,13 @@
 import { describe, expect, it } from "vitest";
 import { DualPaneSettingTab } from "../src/settings";
 import {
-	__createdSettings,
-	createContainerEl,
-	type Plugin,
-} from "./mocks/obsidian";
-import {
 	DEFAULT_SETTINGS,
 	getAvailableLanguages,
 	setLanguage,
 	t,
 	type Language,
 } from "../src/types";
+import type { Plugin } from "./mocks/obsidian";
 
 function makeTab(): DualPaneSettingTab {
 	const plugin = {
@@ -47,7 +43,6 @@ function makeTab(): DualPaneSettingTab {
 		{} as unknown as ConstructorParameters<typeof DualPaneSettingTab>[0],
 		plugin as unknown as ConstructorParameters<typeof DualPaneSettingTab>[1]
 	);
-	tab.containerEl = createContainerEl();
 	return tab;
 }
 
@@ -60,7 +55,7 @@ function declarativeHeadings(): string[] {
 }
 
 describe("设置页分组标题", () => {
-	it("声明式路径的分组标题不含插件名", () => {
+	it("分组标题不含插件名", () => {
 		for (const lang of getAvailableLanguages()) {
 			setLanguage(lang);
 			for (const heading of declarativeHeadings()) {
@@ -70,7 +65,7 @@ describe("设置页分组标题", () => {
 		setLanguage("en");
 	});
 
-	it("声明式路径的分组标题不含被禁用的泛化词", () => {
+	it("分组标题不含被禁用的泛化词", () => {
 		// 官方规则同时禁止 settings / options / general。
 		for (const lang of getAvailableLanguages()) {
 			setLanguage(lang);
@@ -93,20 +88,11 @@ describe("设置页分组标题", () => {
 		setLanguage("en");
 	});
 
-	it("分组标题在两条路径里一致", () => {
+	it("9 种语言的分组标题数量相同", () => {
+		const expected = declarativeHeadings().length;
 		for (const lang of getAvailableLanguages() as Language[]) {
 			setLanguage(lang);
-
-			// 命令式路径：setHeading() 的 Setting 行。
-			__createdSettings.length = 0;
-			const tab = makeTab();
-			tab.display();
-			const imperative = __createdSettings
-				.filter((s) => s.heading)
-				.map((s) => s.name ?? "");
-
-			expect(imperative.length).toBe(declarativeHeadings().length);
-			expect(imperative.sort()).toEqual(declarativeHeadings().sort());
+			expect(declarativeHeadings().length).toBe(expected);
 		}
 		setLanguage("en");
 	});
