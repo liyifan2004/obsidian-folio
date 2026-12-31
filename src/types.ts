@@ -47,27 +47,27 @@ const translations: Record<Language, Record<string, string>> = {
 	// 英语
 	en: {
 		// 设置
-		'settingOverlap': 'Content Overlap',
+		'settingOverlap': 'Content overlap',
 		'settingOverlapDesc': 'Number of lines of overlap between panes (0-10)',
 		'settingLanguage': 'Language',
 		'settingLanguageAuto': 'Auto (follow Obsidian)',
 		'settingLanguageDesc': 'Display language (auto-detected by default). Command names update after reloading the plugin.',
 		'settingsGeneral': 'Workspace',
 		'settingHotkeys': 'Hotkeys',
-		'settingHotkeysDesc': 'Configure keyboard shortcuts in Obsidian Settings → Hotkeys',
+		'settingHotkeysDesc': 'Configure keyboard shortcuts in Obsidian settings → hotkeys',
 		
 		// 命令
-		'cmdToggle': 'Toggle Dual Pane Mode',
-		'cmdToggleTriple': 'Toggle Triple Pane Mode',
-		'cmdStop': 'Stop Synchronized Reading',
-		'cmdPageUp': 'Page Up (Both Panes)',
-		'cmdPageDown': 'Page Down (Both Panes)',
-		'cmdDoublePageUp': 'Double Page Up',
-		'cmdDoublePageDown': 'Double Page Down',
+		'cmdToggle': 'Toggle dual pane mode',
+		'cmdToggleTriple': 'Toggle triple pane mode',
+		'cmdStop': 'Stop synchronized reading',
+		'cmdPageUp': 'Page up (both panes)',
+		'cmdPageDown': 'Page down (both panes)',
+		'cmdDoublePageUp': 'Double page up',
+		'cmdDoublePageDown': 'Double page down',
 		
 		// 菜单
-		'menuDualMode': 'Dual Pane Mode',
-		'menuTripleMode': 'Triple Pane Mode',
+		'menuDualMode': 'Dual pane mode',
+		'menuTripleMode': 'Triple pane mode',
 		'menuStop': 'Stop',
 		
 		// 通知
@@ -78,14 +78,21 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': 'Synchronized reading stopped',
 		'noticeDualStarted': 'Dual pane mode started',
 		'noticeTripleStarted': 'Triple pane mode started',
+		'noticeNotActive': 'Not in synchronized reading',
+		'noticeTripleDowngraded': 'Left pane closed, switched to dual pane mode',
+		'noticeStartingDual': 'Starting dual pane mode…',
+		'noticeStartingTriple': 'Starting triple pane mode…',
+		'paneRoleMain': 'main',
+		'paneRoleLeft': 'left',
+		'paneRoleRight': 'right',
 		
 		// 工具栏
-		'ribbonTooltip': 'MultiFolio: Multicolumn Workspace',
+		'ribbonTooltip': 'MultiFolio: multicolumn workspace',
 		
 		// 功能说明
-		'featureSync': 'Sync Scroll',
+		'featureSync': 'Sync scroll',
 		'featureSyncDesc': 'Scroll left pane, right pane follows automatically',
-		'featureTripleDesc': 'Left (prev) + Center (main) + Right (next)',
+		'featureTripleDesc': 'Left (prev) + center (main) + right (next)',
 		'featurePageUpDesc': 'Scroll both panes up by one page',
 		'featurePageDownDesc': 'Scroll both panes down by one page',
 		
@@ -131,6 +138,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': '同步阅读已停止',
 		'noticeDualStarted': '双栏模式已启动',
 		'noticeTripleStarted': '三栏模式已启动',
+		'noticeNotActive': '当前未在同步阅读',
+		'noticeTripleDowngraded': '左侧窗格已关闭，已切换为双栏模式',
+		'noticeStartingDual': '正在启动双栏模式…',
+		'noticeStartingTriple': '正在启动三栏模式…',
+		'paneRoleMain': '主',
+		'paneRoleLeft': '左',
+		'paneRoleRight': '右',
 		
 		// 工具栏
 		'ribbonTooltip': 'MultiFolio: 多栏工作区',
@@ -184,6 +198,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': '同步閱讀已停止',
 		'noticeDualStarted': '雙欄模式已啟動',
 		'noticeTripleStarted': '三欄模式已啟動',
+		'noticeNotActive': '目前未在同步閱讀',
+		'noticeTripleDowngraded': '左側窗格已關閉，已切換為雙欄模式',
+		'noticeStartingDual': '正在啟動雙欄模式…',
+		'noticeStartingTriple': '正在啟動三欄模式…',
+		'paneRoleMain': '主',
+		'paneRoleLeft': '左',
+		'paneRoleRight': '右',
 		
 		// 工具列
 		'ribbonTooltip': 'MultiFolio: 多欄工作區',
@@ -238,6 +259,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': '同期読み込みを停止しました',
 		'noticeDualStarted': '2ペインモードを開始しました',
 		'noticeTripleStarted': '3ペインモードを開始しました',
+		'noticeNotActive': '同期読み込み中ではありません',
+		'noticeTripleDowngraded': '左ペインが閉じられたため、2ペインモードに切り替えました',
+		'noticeStartingDual': '2ペインモードを開始しています…',
+		'noticeStartingTriple': '3ペインモードを開始しています…',
+		'paneRoleMain': 'メイン',
+		'paneRoleLeft': '左',
+		'paneRoleRight': '右',
 		
 		// リボン
 		'ribbonTooltip': 'MultiFolio: マルチカラムワークスペース',
@@ -292,6 +320,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': '동기화 읽기가 중지되었습니다',
 		'noticeDualStarted': '2창 모드가 시작되었습니다',
 		'noticeTripleStarted': '3창 모드가 시작되었습니다',
+		'noticeNotActive': '동기화 읽기 중이 아닙니다',
+		'noticeTripleDowngraded': '왼쪽 창이 닫혀 2창 모드로 전환했습니다',
+		'noticeStartingDual': '2창 모드를 시작하는 중…',
+		'noticeStartingTriple': '3창 모드를 시작하는 중…',
+		'paneRoleMain': '메인',
+		'paneRoleLeft': '왼쪽',
+		'paneRoleRight': '오른쪽',
 		
 		// 리본
 		'ribbonTooltip': 'MultiFolio: 다중 열 작업 공간',
@@ -346,9 +381,16 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': 'Lecture synchronisée arrêtée',
 		'noticeDualStarted': 'Mode 2 volets activé',
 		'noticeTripleStarted': 'Mode 3 volets activé',
+		'noticeNotActive': 'Pas en lecture synchronisée',
+		'noticeTripleDowngraded': 'Volet gauche fermé, passage en mode 2 volets',
+		'noticeStartingDual': 'Activation du mode 2 volets…',
+		'noticeStartingTriple': 'Activation du mode 3 volets…',
+		'paneRoleMain': 'principal',
+		'paneRoleLeft': 'gauche',
+		'paneRoleRight': 'droite',
 		
 		// Ruban
-		'ribbonTooltip': 'MultiFolio: Espace de Travail Multi-colonnes',
+		'ribbonTooltip': 'MultiFolio: espace de travail multicolonnes',
 		
 		// Description des fonctionnalités
 		'featureSync': 'Défilement synchronisé',
@@ -400,6 +442,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': 'Synchronisiertes Lesen gestoppt',
 		'noticeDualStarted': '2-Fenster-Modus gestartet',
 		'noticeTripleStarted': '3-Fenster-Modus gestartet',
+		'noticeNotActive': 'Kein synchronisiertes Lesen aktiv',
+		'noticeTripleDowngraded': 'Linkes Fenster geschlossen, auf 2-Fenster-Modus umgeschaltet',
+		'noticeStartingDual': '2-Fenster-Modus wird gestartet…',
+		'noticeStartingTriple': '3-Fenster-Modus wird gestartet…',
+		'paneRoleMain': 'Haupt',
+		'paneRoleLeft': 'links',
+		'paneRoleRight': 'rechts',
 		
 		// Ribbon
 		'ribbonTooltip': 'MultiFolio: Mehrspaltiger Arbeitsbereich',
@@ -454,9 +503,16 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': 'Lectura sincronizada detenida',
 		'noticeDualStarted': 'Modo 2 paneles iniciado',
 		'noticeTripleStarted': 'Modo 3 paneles iniciado',
+		'noticeNotActive': 'No hay lectura sincronizada activa',
+		'noticeTripleDowngraded': 'Panel izquierdo cerrado, cambiado a modo 2 paneles',
+		'noticeStartingDual': 'Iniciando modo 2 paneles…',
+		'noticeStartingTriple': 'Iniciando modo 3 paneles…',
+		'paneRoleMain': 'principal',
+		'paneRoleLeft': 'izquierda',
+		'paneRoleRight': 'derecha',
 		
 		// Cinta
-		'ribbonTooltip': 'MultiFolio: Espacio de Trabajo Multicolumna',
+		'ribbonTooltip': 'MultiFolio: espacio de trabajo multicolumna',
 		
 		// Descripción de características
 		'featureSync': 'Desplazamiento sincronizado',
@@ -508,6 +564,13 @@ const translations: Record<Language, Record<string, string>> = {
 		'noticeStopped': 'تم إيقاف القراءة المتزامنة',
 		'noticeDualStarted': 'تم تشغيل وضع نافذتين',
 		'noticeTripleStarted': 'تم تشغيل وضع ثلاث نوافذ',
+		'noticeNotActive': 'لست في وضع القراءة المتزامنة',
+		'noticeTripleDowngraded': 'تم إغلاق النافذة اليسرى، وتم التبديل إلى وضع نافذتين',
+		'noticeStartingDual': 'جارٍ تشغيل وضع نافذتين…',
+		'noticeStartingTriple': 'جارٍ تشغيل وضع ثلاث نوافذ…',
+		'paneRoleMain': 'رئيسي',
+		'paneRoleLeft': 'يسار',
+		'paneRoleRight': 'يمين',
 		
 		// الشريط
 		'ribbonTooltip': 'MultiFolio: مساحة عمل متعددة الأعمدة',

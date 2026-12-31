@@ -1,6 +1,6 @@
-import { 
-	Plugin, 
-	Menu, 
+import {
+	Plugin,
+	Menu,
 	Notice
 } from 'obsidian';
 import { DualPaneFollowMode, ViewMode } from './src/followMode';
@@ -20,18 +20,21 @@ import { DualPaneSettingTab } from './src/settings';
 export default class DualPaneSyncPlugin extends Plugin {
 	settings: DualPanePluginSettings;
 	followMode: DualPaneFollowMode;
+	private ribbonEl: HTMLElement | null = null;
 
 	async onload() {
 		await this.loadSettings();
-		
+
 		// 按设置解析并应用语言（'auto' 跟随 Obsidian）
 		setLanguage(resolveLanguage(this.settings.language));
-		
+
 		// 初始化跟随模式
-		this.followMode = new DualPaneFollowMode(this.app.workspace, this.settings);
+		this.followMode = new DualPaneFollowMode(this.app.workspace, this.settings, (active, mode) => {
+			this.updateActiveState(active, mode);
+		});
 
 		// ========== 命令注册 ==========
-		
+
 		// 双栏模式命令
 		this.addCommand({
 			id: 'toggle-dual-pane',
@@ -54,7 +57,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 				if (this.followMode.isFollowing()) {
 					this.followMode.stopFollowMode();
 				} else {
-					new Notice(t('noticeStopped'));
+					new Notice(t('noticeNotActive'));
 				}
 			}
 		});
@@ -91,9 +94,11 @@ export default class DualPaneSyncPlugin extends Plugin {
 		});
 
 		// ========== 工具栏图标 ==========
-		this.addRibbonIcon('columns', t('ribbonTooltip'), (evt) => {
+		this.ribbonEl = this.addRibbonIcon('columns', t('ribbonTooltip'), (evt) => {
 			this.showModeMenu(evt);
 		});
+		this.ribbonEl.setAttribute('aria-pressed', 'false');
+		this.updateActiveState(this.followMode.isFollowing(), this.followMode.getCurrentMode());
 
 		// ========== 设置标签页 ==========
 		this.addSettingTab(new DualPaneSettingTab(this.app, this));
@@ -104,6 +109,24 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (this.followMode) {
 			this.followMode.destroy();
 		}
+	}
+
+	/**
+	 * 把「当前是否在同步阅读、处于哪种模式」同步到 ribbon 图标。
+	 *
+	 * 不新增状态栏项：宿主的 `.status-bar` 是 fixed 浮层（bottom:0; right:0），
+	 * 本插件再加文字项会把浮层向左加宽 60 CSS px，加重对右侧窗格底部正文的遮挡。
+	 * 状态改由 ribbon 激活态 + aria-pressed + 窗格标题角色后缀表达。
+	 */
+	private updateActiveState(active: boolean, mode: ViewMode): void {
+		if (!this.ribbonEl) return;
+		this.ribbonEl.toggleClass('multifolio-ribbon-active', active);
+		this.ribbonEl.setAttribute('aria-pressed', String(active));
+		const modeLabel = mode === 'triple' ? t('menuTripleMode') : t('menuDualMode');
+		this.ribbonEl.setAttribute(
+			'aria-label',
+			active ? `${t('ribbonTooltip')} (${modeLabel})` : t('ribbonTooltip')
+		);
 	}
 
 	/**
@@ -118,8 +141,8 @@ export default class DualPaneSyncPlugin extends Plugin {
 		// 双栏模式选项
 		menu.addItem((item) => {
 			const label = t('menuDualMode');
-			const status = isActive && currentMode === 'dual' 
-				? ` (${t('modeActive')})` 
+			const status = isActive && currentMode === 'dual'
+				? ` (${t('modeActive')})`
 				: '';
 			item
 				.setTitle(label + status)
@@ -130,8 +153,8 @@ export default class DualPaneSyncPlugin extends Plugin {
 		// 三栏模式选项
 		menu.addItem((item) => {
 			const label = t('menuTripleMode');
-			const status = isActive && currentMode === 'triple' 
-				? ` (${t('modeActive')})` 
+			const status = isActive && currentMode === 'triple'
+				? ` (${t('modeActive')})`
 				: '';
 			item
 				.setTitle(label + status)
@@ -151,7 +174,17 @@ export default class DualPaneSyncPlugin extends Plugin {
 				.onClick(() => this.followMode.stopFollowMode());
 		});
 
-		menu.showAtPosition({ x: evt.clientX, y: evt.clientY });
+		// 锚定到触发图标的矩形：鼠标点击与键盘激活（clientX/Y 为 0）一致。
+		const targetNode = evt.targetNode;
+		const anchorEl = targetNode?.instanceOf(HTMLElement)
+			? targetNode.closest<HTMLElement>('.side-dock-ribbon-action')
+			: null;
+		const rect = anchorEl?.getBoundingClientRect();
+		if (rect) {
+			menu.showAtPosition({ x: rect.left, y: rect.bottom });
+		} else {
+			menu.showAtPosition({ x: evt.clientX, y: evt.clientY });
+		}
 	}
 
 	/**

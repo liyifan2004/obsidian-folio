@@ -1,4 +1,4 @@
-# Vista de Sincronización de Dos Paneles
+# MultiFolio
 
 Un plugin de Obsidian que permite una experiencia de lectura/escritura sincronizada en dos o tres paneles. Visualice la pantalla actual y el contenido adyacente simultáneamente con desplazamiento perfectamente sincronizado.
 
@@ -33,13 +33,17 @@ Un plugin de Obsidian que permite una experiencia de lectura/escritura sincroniz
 
 ### Desde los Plugins Comunitarios de Obsidian
 1. Abrir Ajustes → Plugins de la comunidad
-2. Buscar "Dual Pane Sync View"
+2. Buscar "MultiFolio"
 3. Instalar y Habilitar
 
 ### Instalación Manual
 1. Descargar la última versión desde GitHub
 2. Extraer a `.obsidian/plugins/`
 3. Habilitar en Ajustes → Plugins de la comunidad
+
+### Requisitos
+- Obsidian 1.13.0 o superior
+- Solo escritorio: MultiFolio divide el espacio de trabajo en paneles en paralelo, lo que requiere el diseño de escritorio. No está disponible en móviles.
 
 ## 🚀 Uso
 

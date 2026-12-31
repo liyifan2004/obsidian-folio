@@ -8,7 +8,7 @@
 /* 自定义区块（命令列表 / 功能说明 / 支持链接）
  * 这些区块的内容比默认控件宽，需要独占整行：
  * Obsidian 的 .setting-item 是两列网格（信息 | 控件），
- * 这里让控件列占满整行，与旧的手写 display() 布局一致。
+ * 这里让控件列占满整行。
  */
 .multifolio-section {
 	display: block;
@@ -22,15 +22,15 @@
 /* 自定义块里的说明段落 */
 .multifolio-section-desc {
 	color: var(--text-muted);
-	margin: 0 0 8px;
+	margin: 0 0 var(--size-4-2);
 }
 
 /* 命令列表 */
 .multifolio-command {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 6px 0;
+	gap: var(--size-4-2);
+	padding: var(--size-4-1) 0;
 }
 
 .multifolio-command-icon {
@@ -40,13 +40,13 @@
 
 /* 功能说明 */
 .multifolio-feature {
-	margin-bottom: 12px;
+	margin-bottom: var(--size-4-3);
 }
 
 .multifolio-feature-title {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--size-4-2);
 	font-weight: var(--font-semibold);
 }
 
@@ -62,13 +62,27 @@
 /* 支持链接 */
 .multifolio-links {
 	display: flex;
-	gap: 16px;
+	flex-wrap: wrap;
+	gap: var(--size-4-4);
+	row-gap: var(--size-4-1);
 }
 
-/* ==================== 跟随窗口标记 ==================== */
+.multifolio-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 var(--size-4-2);
+}
 
-.workspace-leaf[data-follow-mode] .view-header-title::after {
-	content: " (" attr(data-follow-mode) ")";
+/* ==================== 激活态 ==================== */
+
+.side-dock-ribbon-action.multifolio-ribbon-active {
+	color: var(--text-accent);
+}
+
+/* ==================== 窗格角色标记 ==================== */
+
+.multifolio-pane-role {
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
 }

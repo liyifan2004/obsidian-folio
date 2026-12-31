@@ -1,25 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { DualPaneSettingTab } from "../src/settings";
-import {
-	__setApiVersion,
-	createContainerEl,
-	type Plugin,
-} from "./mocks/obsidian";
-import { DEFAULT_SETTINGS, setLanguage } from "../src/types";
+import { DualPaneSettingTab, OVERLAP_LINES_LIMITS } from "../src/settings";
+import { createContainerEl, type Plugin } from "./mocks/obsidian";
+import { DEFAULT_SETTINGS, getAvailableLanguages, setLanguage } from "../src/types";
 
 /**
- * 设置页双轨结构的回归测试。
+ * 声明式设置定义的守卫。
  *
- * 背景：本插件 minAppVersion = 1.8.7（< 1.13），因此 `display()` 必须保留
- * ——官方 eslint 规则 `obsidianmd/settings-tab/require-display` 在
- * minAppVersion < 1.13.0 时强制要求它。同时 1.13+ 又希望用声明式 API
- * 进设置搜索索引。两条路径并存是官方支持的用法。
- *
- * 这里锁定三件事：
- *   1. 声明式定义存在，且把两个可绑定设置项声明为 control（可被搜索索引）；
- *   2. 自定义区块用 `render` 而不是 control（它们不是设置项，只是说明）；
- *   3. 语言切换后的刷新在两条路径上分别调用正确的 API
- *      （1.13+ 用 update()，旧版用 display()）。
+ * 本插件 minAppVersion = 1.13.0，设置页只有一条渲染路径：
+ * `getSettingDefinitions()` + `getControlValue()` / `setControlValue()`。
+ * 这里锁定：
+ *   1. 定义存在，且把两个可绑定设置项声明为 control（可被搜索索引）；
+ *   2. 自定义区块用 `render` 而不是 control（它们是说明，不是设置项）；
+ *   3. 控件约束来自共享常量，语言下拉覆盖全部语言；
+ *   4. 改设置会落盘，语言切换会调用 update() 重绘。
  */
 
 /**
@@ -53,7 +46,6 @@ function makeTab(plugin: CountingPlugin = makePlugin()): DualPaneSettingTab {
 		{} as unknown as ConstructorParameters<typeof DualPaneSettingTab>[0],
 		plugin as unknown as ConstructorParameters<typeof DualPaneSettingTab>[1],
 	);
-	// The imperative renderer needs a container to render into.
 	tab.containerEl = createContainerEl();
 	return tab;
 }
@@ -62,30 +54,40 @@ function makeTab(plugin: CountingPlugin = makePlugin()): DualPaneSettingTab {
 type AnyItem = {
 	name?: string;
 	desc?: string;
-	control?: { key?: string; type?: string };
+	control?: {
+		key?: string;
+		type?: string;
+		min?: number;
+		max?: number;
+		step?: number;
+		options?: Record<string, string>;
+	};
 	render?: unknown;
 	searchable?: boolean;
 	items?: AnyItem[];
 };
 
+function allItems(): AnyItem[] {
+	const defs = makeTab().getSettingDefinitions() as unknown as AnyItem[];
+	return defs.flatMap((d) => d.items ?? []);
+}
+
 describe("声明式设置定义", () => {
-	it("返回非空数组（否则 1.13+ 不会接管渲染，会退回 display()）", () => {
+	it("返回非空数组", () => {
 		const defs = makeTab().getSettingDefinitions() as unknown as AnyItem[];
 		expect(Array.isArray(defs)).toBe(true);
 		expect(defs.length).toBeGreaterThan(0);
 	});
 
 	it("两个可绑定设置项声明为 control，才能进设置搜索索引", () => {
-		const defs = makeTab().getSettingDefinitions() as unknown as AnyItem[];
-		const controls = defs.flatMap((d) => d.items ?? []).filter((i) => i.control);
+		const controls = allItems().filter((i) => i.control);
 		const keys = controls.map((c) => c.control?.key).sort();
 
 		expect(keys).toEqual(["language", "overlapLines"]);
 	});
 
 	it("overlapLines 声明为 slider，语言声明为 dropdown", () => {
-		const defs = makeTab().getSettingDefinitions() as unknown as AnyItem[];
-		const items = defs.flatMap((d) => d.items ?? []);
+		const items = allItems();
 		const overlap = items.find((i) => i.control?.key === "overlapLines");
 		const language = items.find((i) => i.control?.key === "language");
 
@@ -93,10 +95,31 @@ describe("声明式设置定义", () => {
 		expect(language?.control?.type).toBe("dropdown");
 	});
 
+	it("滑块约束等于共享常量（不是在各处各写一遍）", () => {
+		const overlap = allItems().find((i) => i.control?.key === "overlapLines");
+		expect({
+			min: overlap?.control?.min,
+			max: overlap?.control?.max,
+			step: overlap?.control?.step,
+		}).toEqual({
+			min: OVERLAP_LINES_LIMITS.min,
+			max: OVERLAP_LINES_LIMITS.max,
+			step: OVERLAP_LINES_LIMITS.step,
+		});
+	});
+
+	it("语言下拉包含 auto 与全部可用语言", () => {
+		const language = allItems().find((i) => i.control?.key === "language");
+		const options = Object.keys(language?.control?.options ?? {});
+
+		expect(options).toContain("auto");
+		for (const lang of getAvailableLanguages()) {
+			expect(options).toContain(lang);
+		}
+	});
+
 	it("自定义区块用 render 而非 control（它们是说明，不是设置项）", () => {
-		const defs = makeTab().getSettingDefinitions() as unknown as AnyItem[];
-		const items = defs.flatMap((d) => d.items ?? []);
-		const rendered = items.filter((i) => typeof i.render === "function");
+		const rendered = allItems().filter((i) => typeof i.render === "function");
 
 		// 命令列表 / 功能说明 / 支持链接 三个自定义区块
 		expect(rendered.length).toBe(3);
@@ -120,7 +143,6 @@ describe("声明式设置定义", () => {
 describe("控件读写绑定", () => {
 	it("getControlValue 从 plugin.settings 读", () => {
 		const tab = makeTab();
-		tab.getControlValue("overlapLines");
 		expect(tab.getControlValue("overlapLines")).toBe(DEFAULT_SETTINGS.overlapLines);
 		expect(tab.getControlValue("language")).toBe(DEFAULT_SETTINGS.language);
 	});
@@ -133,10 +155,7 @@ describe("控件读写绑定", () => {
 
 	// 这两条断言的对象是**用户重启后还能不能保住设置**，
 	// 不是「某个中间结构的记录」。
-	// 反证（2026-11-15 实测）：把 setControlValue 里的
-	// `await this.plugin.saveSettings()` 删掉，原来 64 个测试**全部通过** ——
-	// 因为旧桩的 saveSettings 是空实现，调用与否都看不出来。
-	it("setControlValue 落盘（1.13+ 用户改完设置重启后还在）", async () => {
+	it("setControlValue 落盘（改完设置重启后还在）", async () => {
 		const plugin = makePlugin();
 		const tab = makeTab(plugin);
 
@@ -158,53 +177,18 @@ describe("控件读写绑定", () => {
 	});
 });
 
-describe("语言切换后的刷新路径", () => {
-	it("1.13+ 走 update()，不会退回 display()", async () => {
-		__setApiVersion("1.13.0");
+describe("语言切换后的刷新", () => {
+	it("调用 update() 重绘声明式设置页", async () => {
 		const tab = makeTab();
 
 		let updateCalls = 0;
-		let displayCalls = 0;
 		tab.update = () => {
 			updateCalls++;
-		};
-		tab.display = () => {
-			displayCalls++;
 		};
 
 		await tab.setControlValue("language", "ja");
 		setLanguage("en");
 
 		expect(updateCalls).toBe(1);
-		expect(displayCalls).toBe(0);
-	});
-
-	it("1.13 以下走命令式渲染（旧版唯一的渲染器）", async () => {
-		__setApiVersion("1.12.3");
-		const tab = makeTab();
-
-		let updateCalls = 0;
-		tab.update = () => {
-			updateCalls++;
-		};
-
-		// Count how often the imperative renderer repopulates the container.
-		let emptyCalls = 0;
-		const container = tab.containerEl;
-		const originalEmpty = container.empty.bind(container);
-		(container as unknown as { empty: () => void }).empty = () => {
-			emptyCalls++;
-			originalEmpty();
-		};
-
-		await tab.setControlValue("language", "ja");
-		setLanguage("en");
-
-		// The imperative path re-rendered, and the declarative one did not.
-		expect(emptyCalls).toBeGreaterThan(0);
-		expect(updateCalls).toBe(0);
-
-		// 复位，避免影响后续用例
-		__setApiVersion("1.13.0");
 	});
 });

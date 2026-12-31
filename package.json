@@ -1,6 +1,6 @@
 {
   "name": "multifolio",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "MultiFolio - A continuous multi-column workspace for seamless reading and editing",
   "main": "main.js",
   "scripts": {
@@ -28,7 +28,7 @@
     "@types/node": "^22.0.0",
     "esbuild": "^0.28.0",
     "eslint": "^9.39.5",
-    "eslint-plugin-obsidianmd": "^0.4.2",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "obsidian": "^1.13.1",
     "stylelint": "^17.16.0",
     "stylelint-config-obsidianmd": "^0.1.0",

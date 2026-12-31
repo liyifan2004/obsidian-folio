@@ -22,7 +22,7 @@ In Obsidian, open **Settings → Community plugins → Browse**, search for `Mul
 
 Manual installation: download the latest release from [GitHub Releases](https://github.com/liyifan2004/obsidian-folio/releases), extract to `.obsidian/plugins/`, then enable it in Settings → Community plugins.
 
-Compatibility: Obsidian v1.8.7+, desktop and mobile.
+Compatibility: Obsidian v1.13.0+, desktop only. MultiFolio splits the workspace into side-by-side panes, which requires the desktop layout — mobile is not supported.
 
 ## Usage
 
