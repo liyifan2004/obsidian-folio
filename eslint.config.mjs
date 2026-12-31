@@ -52,15 +52,18 @@ export default defineConfig([
 	},
 
 	{
+		// ui/sentence-case 在 0.5+ 的 recommended 里默认关闭（scanner 也不跑），
+		// 这里显式打开：规范要求 UI 文案 sentence case。
+		// 注意：规则只检查字面量，`t('...')` 间接引用的英文文案查不到，
+		// 所以 test/sentence-case.test.ts 另外按实际渲染出来的英文值兜底。
+		rules: {
+			"obsidianmd/ui/sentence-case": ["warn", { enforceCamelCaseLower: true }],
+		},
+	},
+	{
 		// 测试文件不按「插件源码」的规则审 ——
 		// 商店审查看的是发布产物（main.js），测试里的 any 与断言是合理的。
-		//
-		// no-unsupported-api 与 no-deprecated 也要放开：
-		//   - no-unsupported-api 只比对「API 的 @since 版本 vs manifest 的 minAppVersion」，
-		//     不理解 `requireApiVersion("1.13.0")` 这样的运行时守卫。
-		//     源码里 `this.update()` 有守卫（src/settings.ts 的 refresh()），
-		//     测试里则要**直接替换** update() 来断言「1.13+ 走 update()、旧版不走」。
-		//     两种情况都不会跑在用户的 Obsidian 上 —— 测试代码不进发布产物。
+		// 测试代码不进发布产物，不会跑在用户的 Obsidian 上。
 		files: ["test/**/*.ts"],
 		rules: {
 			"@typescript-eslint/no-explicit-any": "off",
@@ -70,7 +73,6 @@ export default defineConfig([
 			"@typescript-eslint/no-unsafe-return": "off",
 			"@typescript-eslint/no-unnecessary-type-assertion": "off",
 			"@typescript-eslint/no-deprecated": "off",
-			"obsidianmd/no-unsupported-api": "off",
 		},
 	},
 ]);
