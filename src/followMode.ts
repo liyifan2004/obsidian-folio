@@ -19,6 +19,28 @@ import {
 
 export type ViewMode = 'dual' | 'triple';
 
+export type PaneRole = 'main' | 'left' | 'right';
+
+const PANE_ROLE_KEYS: Record<PaneRole, string> = {
+	main: 'paneRoleMain',
+	left: 'paneRoleLeft',
+	right: 'paneRoleRight',
+};
+
+/**
+ * Return a copy of a markdown view state with `mode` replaced.
+ *
+ * `source` (raw source editor vs live preview) belongs to the pane, not to
+ * the synchronized mode: overwriting it forces every follower into raw source
+ * whenever the main pane switches modes. Only `mode` is synchronized.
+ */
+export function withPaneMode(
+	state: Record<string, unknown> | undefined,
+	mode: 'source' | 'preview'
+): Record<string, unknown> {
+	return { ...(state ?? {}), mode };
+}
+
 /**
  * Folio - 双栏/三栏跟随模式
  */
@@ -51,14 +73,26 @@ export class DualPaneFollowMode {
 
 	private isSyncing: boolean = false;
 	private isResizing: boolean = false;
+	private isStarting: boolean = false;
+
+	private onStateChange?: (active: boolean, mode: ViewMode) => void;
 
 	// 使用更稳定的同步：保存主窗口的滚动比例和具体位置
 	private mainScrollRatio: number = 0;  // 0-1 之间的比例
 	private mainScrollTop: number = 0;    // 具体像素值
 
-	constructor(workspace: Workspace, settings: DualPanePluginSettings) {
+	constructor(
+		workspace: Workspace,
+		settings: DualPanePluginSettings,
+		onStateChange?: (active: boolean, mode: ViewMode) => void
+	) {
 		this.workspace = workspace;
 		this.settings = settings;
+		this.onStateChange = onStateChange;
+	}
+
+	private notifyState(): void {
+		this.onStateChange?.(this.isActive, this.currentMode);
 	}
 
 	isFollowing(): boolean {
@@ -74,38 +108,49 @@ export class DualPaneFollowMode {
 	 * opts.mainLeaf：模式切换时指定主窗格，避免因焦点漂移选错主窗格
 	 */
 	async startFollowMode(mode: ViewMode = 'dual', opts?: { mainLeaf?: WorkspaceLeaf }): Promise<boolean> {
-		if (this.isActive) {
-			this.stopFollowMode({ silent: true });
-		}
-
-		let activeLeaf = opts?.mainLeaf ?? this.workspace.getMostRecentLeaf();
-		if (!activeLeaf) {
-			new Notice(t('noticeNeedFile'));
-			return false;
-		}
-
-		let file = this.getLeafFile(activeLeaf);
-		if (!file) {
-			new Notice(t('noticeNotSupported'));
-			return false;
-		}
-
-		// 若当前窗格是注册表中的跟随窗格，而原主窗格仍可用且同文件，则恢复原角色（O-002）
-		if (this.isRegisteredFollower(activeLeaf) && this.followerRegistry.main
-			&& this.followerRegistry.main !== activeLeaf
-			&& this.isReusable(this.followerRegistry.main, file)) {
-			activeLeaf = this.followerRegistry.main;
-			file = this.getLeafFile(activeLeaf) ?? file;
-		}
-
-		this.currentMode = mode;
-		this.mainLeaf = activeLeaf;
-		this.unmarkFollowLeaf(activeLeaf);
-
-		// 保存当前精确的滚动状态
-		this.saveMainScrollState();
+		if (this.isStarting) return false;
+		this.isStarting = true;
+		let startingNotice: Notice | null = null;
 
 		try {
+			if (this.isActive) {
+				this.stopFollowMode({ silent: true });
+			}
+
+			let activeLeaf = opts?.mainLeaf ?? this.workspace.getMostRecentLeaf();
+			if (!activeLeaf) {
+				new Notice(t('noticeNeedFile'));
+				return false;
+			}
+
+			let file = this.getLeafFile(activeLeaf);
+			if (!file) {
+				new Notice(t('noticeNotSupported'));
+				return false;
+			}
+
+			// 若当前窗格是注册表中的跟随窗格，而原主窗格仍可用且同文件，则恢复原角色（O-002）
+			if (this.isRegisteredFollower(activeLeaf) && this.followerRegistry.main
+				&& this.followerRegistry.main !== activeLeaf
+				&& this.isReusable(this.followerRegistry.main, file)) {
+				activeLeaf = this.followerRegistry.main;
+				file = this.getLeafFile(activeLeaf) ?? file;
+			}
+
+			this.currentMode = mode;
+			this.mainLeaf = activeLeaf;
+			this.unmarkFollowLeaf(activeLeaf);
+			this.markFollowLeaf(activeLeaf, 'main');
+
+			// 保存当前精确的滚动状态
+			this.saveMainScrollState();
+
+			// 建栏与等待渲染合计可达 1 秒以上：先给出可见反馈（B9）
+			startingNotice = new Notice(
+				t(mode === 'triple' ? 'noticeStartingTriple' : 'noticeStartingDual'),
+				0
+			);
+
 			if (mode === 'triple') {
 				await this.setupTriplePane(file);
 			} else {
@@ -113,20 +158,26 @@ export class DualPaneFollowMode {
 			}
 
 			this.isActive = true;
+			this.notifyState();
 			this.setupFollow();
-			
+
 			// 等待内容完全渲染后恢复位置
 			await this.waitAndRestoreScroll();
-			
+
 			const modeText = mode === 'triple' ? t('noticeTripleStarted') : t('noticeDualStarted');
-			new Notice(modeText);
+			startingNotice.setMessage(modeText);
+			const noticeToHide = startingNotice;
+			window.setTimeout(() => noticeToHide.hide(), 3000);
 			return true;
 
 		} catch (error) {
 			console.error('启动跟随模式失败:', error);
+			startingNotice?.hide();
 			new Notice(t('noticeNotSupported'));
 			this.cleanup();
 			return false;
+		} finally {
+			this.isStarting = false;
 		}
 	}
 
@@ -337,12 +388,14 @@ export class DualPaneFollowMode {
 	 */
 	private attachScrollListener(container: HTMLElement, source: 'main' | 'left' | 'right'): (() => void) | null {
 		let rafId: number | null = null;
+		// 使用容器所在窗口调度帧：popout 窗口的 rAF 不会被主窗口的后台节流拖住（B10）
+		const win = container.ownerDocument.defaultView ?? window;
 
 		const handler = () => {
 			if (this.isSyncing || this.isResizing) return;
 			if (rafId) return;
 
-			rafId = window.requestAnimationFrame(() => {
+			rafId = win.requestAnimationFrame(() => {
 				rafId = null;
 				if (this.isActive && !this.isResizing) {
 					this.doSync(source);
@@ -355,7 +408,7 @@ export class DualPaneFollowMode {
 
 		return () => {
 			controller.abort();
-			if (rafId) window.cancelAnimationFrame(rafId);
+			if (rafId) win.cancelAnimationFrame(rafId);
 		};
 	}
 
@@ -517,12 +570,10 @@ export class DualPaneFollowMode {
 				if (this.getLeafMode(leaf) === mode) continue;
 
 				const viewState = leaf.getViewState();
-				viewState.state = {
-					...viewState.state,
-					mode,
-					// `source: true` = raw source; `false` = live preview.
-					source: mode === 'source',
-				};
+				// Only `mode` is synchronized. Each follower keeps its own
+				// `source` flag (raw source vs live preview) instead of being
+				// forced into raw source (A3).
+				viewState.state = withPaneMode(viewState.state, mode);
 				await leaf.setViewState(viewState);
 				// The new scroll container only exists after the view has
 				// re-rendered. Waiting here means the listener rebuild that
@@ -709,7 +760,11 @@ export class DualPaneFollowMode {
 				rightContainer.scrollTop = targetRightScroll;
 			}
 
-			window.setTimeout(() => { this.isSyncing = false; }, 16);
+			const sourceContainer = source === 'left' ? leftContainer
+				: source === 'right' ? rightContainer
+				: mainContainer;
+			const win = (sourceContainer ?? mainContainer).ownerDocument.defaultView ?? window;
+			win.setTimeout(() => { this.isSyncing = false; }, 16);
 		} catch (error) {
 			console.error('同步滚动失败:', error);
 			this.isSyncing = false;
@@ -739,14 +794,14 @@ export class DualPaneFollowMode {
 
 			if (mode === 'preview') {
 				const previewView = containerEl.querySelector('.markdown-preview-view');
-				if (previewView instanceof HTMLElement) return previewView;
+				if (previewView?.instanceOf(HTMLElement)) return previewView;
 			} else {
 				const cmScroller = containerEl.querySelector('.cm-scroller');
-				if (cmScroller instanceof HTMLElement) return cmScroller;
+				if (cmScroller?.instanceOf(HTMLElement)) return cmScroller;
 			}
 
 			const viewContent = containerEl.querySelector('.view-content');
-			if (viewContent instanceof HTMLElement) return viewContent;
+			if (viewContent?.instanceOf(HTMLElement)) return viewContent;
 
 			return containerEl;
 		} catch {
@@ -760,7 +815,7 @@ export class DualPaneFollowMode {
 	private estimateLineHeight(container: HTMLElement): number {
 		try {
 			const sampleEl = container.querySelector('p, .cm-line, .markdown-preview-sizer > div');
-			if (sampleEl instanceof HTMLElement) {
+			if (sampleEl?.instanceOf(HTMLElement)) {
 				const computedStyle = window.getComputedStyle(sampleEl);
 				const lineHeight = parseFloat(computedStyle.lineHeight);
 				if (!isNaN(lineHeight) && lineHeight > 0 && lineHeight < 200) {
@@ -783,15 +838,22 @@ export class DualPaneFollowMode {
 	 */
 	pageScroll(direction: 'up' | 'down'): void {
 		let container: HTMLElement | null = null;
+		const activeView = this.workspace.getActiveViewOfType(MarkdownView);
+		const activeLeaf = activeView?.leaf;
 
-		if (this.mainLeaf) {
-			container = this.getScrollContainer(this.mainLeaf.view);
-		}
-		if (!container) {
-			const activeView = this.workspace.getActiveViewOfType(MarkdownView);
-			if (activeView) {
-				container = this.getScrollContainer(activeView);
+		if (this.isActive && this.mainLeaf) {
+			// 翻页以焦点所在列为准：焦点在左/右跟随列时滚该列，
+			// 由 doSync 的反向换算带动其余列（B2）。
+			if (activeLeaf && activeLeaf === this.leftFollowLeaf && this.leftFollowLeaf) {
+				container = this.getScrollContainer(this.leftFollowLeaf.view);
+			} else if (activeLeaf && activeLeaf === this.rightFollowLeaf && this.rightFollowLeaf) {
+				container = this.getScrollContainer(this.rightFollowLeaf.view);
+			} else {
+				container = this.getScrollContainer(this.mainLeaf.view);
 			}
+		}
+		if (!container && activeView) {
+			container = this.getScrollContainer(activeView);
 		}
 		if (!container) {
 			new Notice(t('noticeNeedFile'));
@@ -835,6 +897,8 @@ export class DualPaneFollowMode {
 			this.leftFollowLeaf = null;
 			this.followerRegistry.left = null;
 			this.currentMode = 'dual';
+			this.notifyState();
+			new Notice(t('noticeTripleDowngraded'));
 		}
 	}
 
@@ -884,7 +948,7 @@ export class DualPaneFollowMode {
 	/**
 	 * 标记跟随窗口
 	 */
-	private markFollowLeaf(leaf: WorkspaceLeaf, position: 'left' | 'right'): void {
+	private markFollowLeaf(leaf: WorkspaceLeaf, position: PaneRole): void {
 		try {
 			const view = leaf.view;
 			if (view instanceof MarkdownView) {
@@ -892,6 +956,7 @@ export class DualPaneFollowMode {
 				if (contentEl) {
 					contentEl.setAttribute('data-follow-mode', position);
 				}
+				this.applyPaneRoleLabel(view, position);
 			}
 			const leafEl = leaf.view.containerEl.closest('.workspace-leaf');
 			if (leafEl) {
@@ -900,6 +965,22 @@ export class DualPaneFollowMode {
 		} catch {
 			// 标记失败不影响同步功能
 		}
+	}
+
+	/**
+	 * 在窗格标题栏写入本地化的角色后缀（DOM 节点，不是 CSS 生成文本）：
+	 * 走 t() 翻译，带 aria-label，读屏器可读，也能随语言切换刷新（B8）。
+	 */
+	private applyPaneRoleLabel(view: MarkdownView, role: PaneRole): void {
+		const titleEl = view.containerEl.querySelector<HTMLElement>('.view-header-title');
+		if (!titleEl) return;
+		titleEl.querySelectorAll('.multifolio-pane-role').forEach((el) => el.remove());
+		const roleText = t(PANE_ROLE_KEYS[role]);
+		titleEl.createSpan({
+			cls: 'multifolio-pane-role',
+			text: ` (${roleText})`,
+			attr: { 'aria-label': roleText },
+		});
 	}
 
 	/**
@@ -940,6 +1021,7 @@ export class DualPaneFollowMode {
 	 * 切换双栏/三栏
 	 */
 	async switchMode(mode: ViewMode): Promise<void> {
+		if (this.isStarting) return;
 		if (this.isActive) {
 			const currentFile = this.getLeafFile(this.mainLeaf!);
 			if (currentFile) {
@@ -1004,6 +1086,9 @@ export class DualPaneFollowMode {
 			if (this.leftFollowLeaf) {
 				this.unmarkFollowLeaf(this.leftFollowLeaf);
 			}
+			if (this.mainLeaf) {
+				this.unmarkFollowLeaf(this.mainLeaf);
+			}
 		}
 
 		this.mainLeaf = null;
@@ -1012,6 +1097,7 @@ export class DualPaneFollowMode {
 		this.isActive = false;
 		this.isResizing = false;
 		this.isReconciling = false;
+		this.notifyState();
 	}
 
 	/**
@@ -1023,6 +1109,7 @@ export class DualPaneFollowMode {
 			if (view instanceof MarkdownView) {
 				const contentEl = view.contentEl;
 				if (contentEl) contentEl.removeAttribute('data-follow-mode');
+				view.containerEl.querySelectorAll('.multifolio-pane-role').forEach((el) => el.remove());
 			}
 			const leafEl = leaf.view.containerEl.closest('.workspace-leaf');
 			if (leafEl) leafEl.removeAttribute('data-follow-mode');
