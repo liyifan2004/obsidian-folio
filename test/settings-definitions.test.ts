@@ -121,8 +121,8 @@ describe("声明式设置定义", () => {
 	it("自定义区块用 render 而非 control（它们是说明，不是设置项）", () => {
 		const rendered = allItems().filter((i) => typeof i.render === "function");
 
-		// 命令列表 / 功能说明 / 支持链接 三个自定义区块
-		expect(rendered.length).toBe(3);
+		// 状态块 / 命令列表 / 功能说明 / 支持链接 四个自定义区块
+		expect(rendered.length).toBe(4);
 		for (const r of rendered) {
 			expect(r.control).toBeUndefined();
 			// 说明性内容不该出现在设置搜索结果里
@@ -190,5 +190,46 @@ describe("语言切换后的刷新", () => {
 		setLanguage("en");
 
 		expect(updateCalls).toBe(1);
+	});
+});
+
+describe("只读状态与上手入口", () => {
+	type Group = { heading?: string; items?: Array<{ name?: string; desc?: string }> };
+
+	function firstGroupWithFollow(followMode: unknown): Group {
+		const plugin = makePlugin() as unknown as Record<string, unknown>;
+		plugin.followMode = followMode;
+		const defs = makeTab(plugin as unknown as CountingPlugin)
+			.getSettingDefinitions() as unknown as Group[];
+		return defs[0] ?? {};
+	}
+
+	it("第一个分区不加标题，含当前状态与怎么开始", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow(undefined);
+		expect(group.heading ?? "").toBe("");
+		const names = (group.items ?? []).map((i) => i.name);
+		expect(names).toEqual(["Current status", "How to start"]);
+	});
+
+	it("未激活时状态显示 Not active", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow({
+			isFollowing: () => false,
+			getCurrentMode: () => "dual",
+			getBoundFileName: () => null,
+		});
+		expect(group.items?.[0]?.desc).toBe("Not active");
+	});
+
+	it("三栏激活时状态显示模式与绑定文件名", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow({
+			isFollowing: () => true,
+			getCurrentMode: () => "triple",
+			getBoundFileName: () => "note-long",
+		});
+		expect(group.items?.[0]?.desc).toBe("Triple pane · note-long");
+		setLanguage("en");
 	});
 });

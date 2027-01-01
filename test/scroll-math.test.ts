@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
 	clampScroll,
+	isAtDocumentEnd,
+	isAtDocumentStart,
 	leftScrollFromMain,
+	nearestBoundary,
 	mainScrollFromLeft,
 	mainScrollFromRight,
 	pageScrollTarget,
@@ -150,5 +153,56 @@ describe("pageScrollTarget", () => {
 
 	it("在文档末尾下翻不越界", () => {
 		expect(pageScrollTarget(19500, CLIENT, "down", 20000)).toBe(20000);
+	});
+});
+
+describe("边界占位判定", () => {
+	it("主窗格在开头时左栏判定为已在开头", () => {
+		expect(isAtDocumentStart(0, CLIENT, OVERLAP)).toBe(true);
+	});
+
+	it("左栏刚好能显示前一屏时不算开头（重叠区只是衔接）", () => {
+		// mainScroll = CLIENT - OVERLAP → 左栏 scrollTop 恰好为 0，展示真正的前文
+		expect(isAtDocumentStart(CLIENT - OVERLAP, CLIENT, OVERLAP)).toBe(false);
+		expect(isAtDocumentStart(CLIENT - OVERLAP + 1, CLIENT, OVERLAP)).toBe(false);
+	});
+
+	it("主窗格滚到底时右栏判定为已在结尾", () => {
+		const mainMax = 5000;
+		const rightMax = 5000;
+		const rawRight = mainMax + CLIENT - OVERLAP;
+		expect(isAtDocumentEnd(mainMax, mainMax, rawRight, rightMax)).toBe(true);
+	});
+
+	it("主窗格未到底时右栏即使被钳制也仍有新内容", () => {
+		const mainMax = 5000;
+		const mainScroll = 4500;
+		const rightMax = 5000;
+		const rawRight = mainScroll + CLIENT - OVERLAP;
+		expect(isAtDocumentEnd(mainScroll, mainMax, rawRight, rightMax)).toBe(false);
+	});
+
+	it("文档不足一屏时左右都进入边界占位", () => {
+		expect(isAtDocumentStart(0, CLIENT, OVERLAP)).toBe(true);
+		expect(isAtDocumentEnd(0, 0, CLIENT - OVERLAP, 0)).toBe(true);
+	});
+});
+
+describe("nearestBoundary（行边界吸附）", () => {
+	it("吸附到最近的行边界", () => {
+		expect(nearestBoundary(104, [90, 112.5, 135], 36)).toBe(112.5);
+		expect(nearestBoundary(98, [90, 112.5, 135], 36)).toBe(90);
+	});
+
+	it("超出吸附范围时保持原值（目标在空白间距里）", () => {
+		expect(nearestBoundary(200, [90, 112.5], 36)).toBe(200);
+	});
+
+	it("忽略负数与非有限边界", () => {
+		expect(nearestBoundary(10, [-5, NaN, Infinity, 12], 36)).toBe(12);
+	});
+
+	it("等距时取较小边界", () => {
+		expect(nearestBoundary(10, [6, 14], 36)).toBe(6);
 	});
 });

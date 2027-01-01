@@ -1,18 +1,22 @@
 import {
-	WorkspaceLeaf, 
-	TFile, 
+	WorkspaceLeaf,
+	TFile,
 	MarkdownView,
 	Notice,
 	View,
-	Workspace
+	Workspace,
+	setIcon
 } from 'obsidian';
 		  
 import { DualPanePluginSettings, t } from './types';
 import {
 	clampScroll,
+	isAtDocumentEnd,
+	isAtDocumentStart,
 	leftScrollFromMain,
 	mainScrollFromLeft,
 	mainScrollFromRight,
+	nearestBoundary,
 	pageScrollTarget,
 	rightScrollFromMain
 } from './scrollMath';
@@ -26,6 +30,20 @@ const PANE_ROLE_KEYS: Record<PaneRole, string> = {
 	left: 'paneRoleLeft',
 	right: 'paneRoleRight',
 };
+
+const PANE_ROLE_ICONS: Record<PaneRole, string> = {
+	main: 'columns-2',
+	left: 'panel-left',
+	right: 'panel-right',
+};
+
+type EdgeSide = 'start' | 'end';
+
+/** 窗格宽度低于该值时头部徽标只留图标（文字放不下时整体隐藏，避免半截文字）。 */
+const COMPACT_HEADER_WIDTH = 240;
+
+/** 标签页宽度低于该值时隐藏标题，只保留角色徽标。 */
+const COMPACT_TAB_WIDTH = 150;
 
 /**
  * Return a copy of a markdown view state with `mode` replaced.
@@ -103,6 +121,13 @@ export class DualPaneFollowMode {
 		return this.currentMode;
 	}
 
+	/** 当前绑定在主窗格的文件名（设置页状态行用），无绑定时返回 null。 */
+	getBoundFileName(): string | null {
+		if (!this.isActive || !this.mainLeaf) return null;
+		const file = this.getLeafFile(this.mainLeaf);
+		return file ? file.basename : null;
+	}
+
 	/**
 	 * 启动跟随模式
 	 * opts.mainLeaf：模式切换时指定主窗格，避免因焦点漂移选错主窗格
@@ -119,7 +144,7 @@ export class DualPaneFollowMode {
 
 			let activeLeaf = opts?.mainLeaf ?? this.workspace.getMostRecentLeaf();
 			if (!activeLeaf) {
-				new Notice(t('noticeNeedFile'));
+				new Notice(t('noticeNotSupported'));
 				return false;
 			}
 
@@ -164,10 +189,12 @@ export class DualPaneFollowMode {
 			// 等待内容完全渲染后恢复位置
 			await this.waitAndRestoreScroll();
 
+			// 操作反馈：启动完成后把「正在启动…」替换为成功提示并短暂保留
 			const modeText = mode === 'triple' ? t('noticeTripleStarted') : t('noticeDualStarted');
 			startingNotice.setMessage(modeText);
 			const noticeToHide = startingNotice;
 			window.setTimeout(() => noticeToHide.hide(), 3000);
+			this.updateActivePaneHighlight();
 			return true;
 
 		} catch (error) {
@@ -254,11 +281,11 @@ export class DualPaneFollowMode {
 		if (!this.isActive) return;
 		
 		// 先让主窗口同步到其他窗口
-		this.doSync('main');
+		this.doSync('main', true);
 		
 		// 对于长文档，可能需要多次同步才能稳定
-		window.setTimeout(() => this.doSync('main'), 100);
-		window.setTimeout(() => this.doSync('main'), 300);
+		window.setTimeout(() => this.doSync('main', true), 100);
+		window.setTimeout(() => this.doSync('main', true), 300);
 	}
 
 	/**
@@ -388,6 +415,7 @@ export class DualPaneFollowMode {
 	 */
 	private attachScrollListener(container: HTMLElement, source: 'main' | 'left' | 'right'): (() => void) | null {
 		let rafId: number | null = null;
+		let settleTimer: number | null = null;
 		// 使用容器所在窗口调度帧：popout 窗口的 rAF 不会被主窗口的后台节流拖住（B10）
 		const win = container.ownerDocument.defaultView ?? window;
 
@@ -398,9 +426,16 @@ export class DualPaneFollowMode {
 			rafId = win.requestAnimationFrame(() => {
 				rafId = null;
 				if (this.isActive && !this.isResizing) {
-					this.doSync(source);
+					// 连续滚动期间保持逐像素跟手；滚动停止后再吸附到行边界（B3）
+					this.doSync(source, false);
 				}
 			});
+
+			if (settleTimer !== null) win.clearTimeout(settleTimer);
+			settleTimer = win.setTimeout(() => {
+				settleTimer = null;
+				if (this.isActive && !this.isResizing) this.doSync(source, true);
+			}, 160);
 		};
 
 		const controller = new AbortController();
@@ -409,6 +444,7 @@ export class DualPaneFollowMode {
 		return () => {
 			controller.abort();
 			if (rafId) win.cancelAnimationFrame(rafId);
+			if (settleTimer !== null) win.clearTimeout(settleTimer);
 		};
 	}
 
@@ -438,6 +474,7 @@ export class DualPaneFollowMode {
 					// 重新计算同步
 					this.forceSyncAll();
 					this.isResizing = false;
+					this.updateActivePaneHighlight();
 				}
 			}, 150);
 		});
@@ -475,12 +512,18 @@ export class DualPaneFollowMode {
 
 		const onLayoutChange = () => {
 			window.setTimeout(() => this.checkAndCleanup(), 100);
+			this.updateActivePaneHighlight();
+			scheduleReconcile();
+		};
+
+		const onActiveLeafChange = () => {
+			this.updateActivePaneHighlight();
 			scheduleReconcile();
 		};
 
 		const ref1 = this.workspace.on('layout-change', onLayoutChange);
 		const ref2 = this.workspace.on('file-open', scheduleReconcile);
-		const ref3 = this.workspace.on('active-leaf-change', scheduleReconcile);
+		const ref3 = this.workspace.on('active-leaf-change', onActiveLeafChange);
 		this.eventRemovers.push(
 			() => this.workspace.offref(ref1),
 			() => this.workspace.offref(ref2),
@@ -672,7 +715,7 @@ export class DualPaneFollowMode {
 	 * 全部换算走 src/scrollMath.ts 的像素几何，正向与反向严格互逆。
 	 * 旧实现用「±0.5 比例」反推主窗格位置，长文档上误差可达数万像素（O-008）。
 	 */
-	private doSync(source: 'main' | 'left' | 'right'): void {
+	private doSync(source: 'main' | 'left' | 'right', snapFollow: boolean = true): void {
 		if (!this.isActive || !this.mainLeaf || this.isResizing) return;
 
 		try {
@@ -741,6 +784,38 @@ export class DualPaneFollowMode {
 					overlapOffset,
 					leftContainer.scrollHeight - leftContainer.clientHeight
 				);
+			}
+
+			// 跟随窗格滚动目标吸附到行边界，避免窗格顶部切出半截首行（B3）
+			if (snapFollow) {
+				if (rightContainer && targetRightScroll !== null) {
+					targetRightScroll = this.snapFollowScrollToLine(rightContainer, targetRightScroll);
+				}
+				if (leftContainer && targetLeftScroll !== null) {
+					targetLeftScroll = this.snapFollowScrollToLine(leftContainer, targetLeftScroll);
+				}
+			}
+
+			// 边界占位：跟随栏已到文档头/尾时隐藏与主栏重复的正文并显示提示
+			const showLeftStart = !!leftContainer && isAtDocumentStart(
+				targetMainScroll,
+				leftContainer.clientHeight,
+				overlapOffset
+			);
+			this.setEdgePlaceholder(this.leftFollowLeaf, 'start', showLeftStart);
+
+			if (rightContainer) {
+				const rightMaxScroll = rightContainer.scrollHeight - rightContainer.clientHeight;
+				const rawRightScroll = targetMainScroll + mainContainer.clientHeight - overlapOffset;
+				const showRightEnd = isAtDocumentEnd(
+					targetMainScroll,
+					mainMaxScroll,
+					rawRightScroll,
+					rightMaxScroll
+				);
+				this.setEdgePlaceholder(this.rightFollowLeaf, 'end', showRightEnd);
+			} else {
+				this.setEdgePlaceholder(this.rightFollowLeaf, 'end', false);
 			}
 
 			// 应用滚动位置（跳过源窗口）
@@ -816,20 +891,73 @@ export class DualPaneFollowMode {
 		try {
 			const sampleEl = container.querySelector('p, .cm-line, .markdown-preview-sizer > div');
 			if (sampleEl?.instanceOf(HTMLElement)) {
-				const computedStyle = window.getComputedStyle(sampleEl);
+				const win = container.ownerDocument.defaultView ?? window;
+				const computedStyle = win.getComputedStyle(sampleEl);
 				const lineHeight = parseFloat(computedStyle.lineHeight);
 				if (!isNaN(lineHeight) && lineHeight > 0 && lineHeight < 200) {
 					return lineHeight;
 				}
 				const fontSize = parseFloat(computedStyle.fontSize);
 				if (!isNaN(fontSize) && fontSize > 0) {
-					return fontSize * 1.6;
+					return fontSize * 1.5;
 				}
 			}
 		} catch {
 			// 取样式失败时回退到默认行高
 		}
 		return 28;
+	}
+
+	/**
+	 * 把跟随窗格的目标滚动位置吸附到最近的行/块边界。
+	 *
+	 * 预览视图按段落/列表项的行高拆出行顶边界；源码视图按 `.cm-line` 顶部对齐。
+	 * 吸附范围 ±36px（约 1.5 行），落在空白间距时不移动。
+	 */
+	private snapFollowScrollToLine(container: HTMLElement, target: number): number {
+		const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+		if (target <= 0 || target >= maxScroll) return clampScroll(target, maxScroll);
+		try {
+			const win = container.ownerDocument.defaultView ?? window;
+			const containerRect = container.getBoundingClientRect();
+			const toContentY = (viewportY: number): number =>
+				viewportY - containerRect.top + container.scrollTop;
+			const boundaries: number[] = [];
+			const lineElements = container.querySelectorAll<HTMLElement>('.cm-line');
+			if (lineElements.length > 0) {
+				lineElements.forEach((line) => {
+					const rect = line.getBoundingClientRect();
+					if (rect.height > 0) boundaries.push(toContentY(rect.top));
+				});
+			} else {
+				const blocks = container.querySelectorAll<HTMLElement>(
+					'.markdown-preview-sizer p, .markdown-preview-sizer li, ' +
+					'.markdown-preview-sizer h1, .markdown-preview-sizer h2, ' +
+					'.markdown-preview-sizer h3, .markdown-preview-sizer h4, ' +
+					'.markdown-preview-sizer h5, .markdown-preview-sizer h6, ' +
+					'.markdown-preview-sizer blockquote'
+				);
+				blocks.forEach((block) => {
+					const rect = block.getBoundingClientRect();
+					if (rect.height <= 0) return;
+					const top = toContentY(rect.top);
+					const bottom = toContentY(rect.bottom);
+					if (bottom < target - 80 || top > target + 80) return;
+					const style = win.getComputedStyle(block);
+					let lineHeight = parseFloat(style.lineHeight);
+					if (!Number.isFinite(lineHeight) || lineHeight <= 0) {
+						const fontSize = parseFloat(style.fontSize);
+						lineHeight = Number.isFinite(fontSize) && fontSize > 0 ? fontSize * 1.5 : 24;
+					}
+					const lines = Math.max(1, Math.round(rect.height / lineHeight));
+					for (let i = 0; i < lines; i += 1) boundaries.push(top + i * lineHeight);
+					boundaries.push(bottom);
+				});
+			}
+			return clampScroll(nearestBoundary(target, boundaries, 36), maxScroll);
+		} catch {
+			return clampScroll(target, maxScroll);
+		}
 	}
 
 	/**
@@ -946,7 +1074,7 @@ export class DualPaneFollowMode {
 	}
 
 	/**
-	 * 标记跟随窗口
+	 * 标记跟随窗口：窗格属性、角色徽标、跟随徽标、标签页角色徽标与边界占位。
 	 */
 	private markFollowLeaf(leaf: WorkspaceLeaf, position: PaneRole): void {
 		try {
@@ -957,30 +1085,232 @@ export class DualPaneFollowMode {
 					contentEl.setAttribute('data-follow-mode', position);
 				}
 				this.applyPaneRoleLabel(view, position);
+				this.clearEdgePlaceholders(view);
+				if (position !== 'main') {
+					this.ensureEdgePlaceholder(view, position);
+				}
 			}
-			const leafEl = leaf.view.containerEl.closest('.workspace-leaf');
+			const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
 			if (leafEl) {
 				leafEl.setAttribute('data-follow-mode', position);
+				const splitEl = leafEl.closest<HTMLElement>('.workspace-split');
+				if (splitEl) splitEl.setAttribute('data-multifolio-split', 'true');
 			}
+			this.applyTabRoleBadge(leaf, position);
+			this.updateActivePaneHighlight();
 		} catch {
 			// 标记失败不影响同步功能
 		}
 	}
 
 	/**
-	 * 在窗格标题栏写入本地化的角色后缀（DOM 节点，不是 CSS 生成文本）：
+	 * 在窗格视图头写入角色徽标与跟随徽标（DOM 节点，不是 CSS 生成文本）：
 	 * 走 t() 翻译，带 aria-label，读屏器可读，也能随语言切换刷新（B8）。
+	 * 徽标插在 `.view-actions` 之前，长文件名只截断标题，不吞掉徽标。
 	 */
 	private applyPaneRoleLabel(view: MarkdownView, role: PaneRole): void {
-		const titleEl = view.containerEl.querySelector<HTMLElement>('.view-header-title');
-		if (!titleEl) return;
-		titleEl.querySelectorAll('.multifolio-pane-role').forEach((el) => el.remove());
+		const headerEl = view.containerEl.querySelector<HTMLElement>('.view-header');
+		if (!headerEl) return;
+		headerEl.querySelectorAll('.multifolio-pane-meta').forEach((el) => el.remove());
+		const metaEl = headerEl.createDiv('multifolio-pane-meta');
+		if (role === 'main') {
+			// 主窗格显示角色徽标；跟随窗格只显示「跟随主栏」标记，
+			// 方向/角色由标签页徽标承担，窄三栏标题不再被两个徽标挤掉。
+			const roleText = t(PANE_ROLE_KEYS[role]);
+			const roleBadge = metaEl.createSpan({
+				cls: 'multifolio-pane-role',
+				attr: { 'aria-label': roleText, title: roleText, 'data-role': role },
+			});
+			const roleIconEl = roleBadge.createSpan('multifolio-pane-role-icon');
+			setIcon(roleIconEl, PANE_ROLE_ICONS[role]);
+			roleBadge.createSpan({ cls: 'multifolio-pane-role-text', text: roleText });
+		} else {
+			const followText = t('followBadge');
+			const followBadge = metaEl.createSpan({
+				cls: 'multifolio-follow-badge',
+				attr: { 'aria-label': followText, title: followText, 'data-follow-side': role },
+			});
+			const followIconEl = followBadge.createSpan('multifolio-follow-badge-icon');
+			// 左右跟随窗格用不同方向图标：窄窗格只留图标时也能区分左/右跟随
+			setIcon(followIconEl, PANE_ROLE_ICONS[role]);
+			followBadge.createSpan({ cls: 'multifolio-follow-badge-text', text: followText });
+		}
+		const actionsEl = headerEl.querySelector('.view-actions');
+		if (actionsEl) {
+			headerEl.insertBefore(metaEl, actionsEl);
+		} else {
+			headerEl.appendChild(metaEl);
+		}
+	}
+
+	/** 在标签页标题旁插入角色徽标，区分同名标签页。 */
+	private applyTabRoleBadge(leaf: WorkspaceLeaf, role: PaneRole): void {
+		const tabHeaderEl = (leaf as unknown as { tabHeaderEl?: HTMLElement }).tabHeaderEl;
+		if (!tabHeaderEl) return;
+		tabHeaderEl.addClass('multifolio-tab-marked');
+		tabHeaderEl.querySelectorAll('.multifolio-tab-role').forEach((el) => el.remove());
 		const roleText = t(PANE_ROLE_KEYS[role]);
-		titleEl.createSpan({
-			cls: 'multifolio-pane-role',
-			text: ` (${roleText})`,
-			attr: { 'aria-label': roleText },
+		const badge = tabHeaderEl.createSpan({
+			cls: 'multifolio-tab-role',
+			text: roleText,
+			attr: { 'aria-label': roleText, title: roleText, 'data-role': role },
 		});
+		const titleEl = tabHeaderEl.querySelector<HTMLElement>('.workspace-tab-header-inner-title');
+		if (titleEl?.parentElement) {
+			titleEl.parentElement.insertBefore(badge, titleEl.nextSibling);
+		}
+	}
+
+	/** 移除标签页角色徽标。 */
+	private removeTabRoleBadge(leaf: WorkspaceLeaf): void {
+		const tabHeaderEl = (leaf as unknown as { tabHeaderEl?: HTMLElement }).tabHeaderEl;
+		if (!tabHeaderEl) return;
+		tabHeaderEl.removeClass('multifolio-tab-marked');
+		tabHeaderEl.removeClass('multifolio-tab-compact');
+		tabHeaderEl.querySelectorAll('.multifolio-tab-role').forEach((el) => el.remove());
+	}
+
+	/** 把当前活动窗格标成 `.multifolio-pane-active`，其余保持 muted。 */
+	private updateActivePaneHighlight(): void {
+		if (!this.isActive) return;
+		let activeLeaf: WorkspaceLeaf | null = null;
+		try {
+			activeLeaf = this.workspace.getActiveViewOfType(MarkdownView)?.leaf ?? null;
+		} catch {
+			activeLeaf = null;
+		}
+		const leaves: Array<WorkspaceLeaf | null> = [
+			this.mainLeaf,
+			this.leftFollowLeaf,
+			this.rightFollowLeaf
+		];
+		for (const leaf of leaves) {
+			if (!leaf || !this.isLeafValid(leaf)) continue;
+			try {
+				const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
+				if (leafEl) {
+					leafEl.toggleClass('multifolio-pane-active', leaf === activeLeaf);
+					// 窄窗格（如窄三栏 200px）头部空间不足：徽标只留图标，避免半截文字
+					const compact = leafEl.getBoundingClientRect().width < COMPACT_HEADER_WIDTH;
+					leafEl.toggleClass('multifolio-compact-header', compact);
+				}
+			} catch {
+				// 高亮失败不影响同步
+			}
+		}
+		this.updateSeamMarks();
+		this.updateTabCompactModes();
+	}
+
+	/** 窄标签页隐藏标题只留角色徽标，避免「note-l… / n..」。 */
+	private updateTabCompactModes(): void {
+		const leaves = [this.mainLeaf, this.leftFollowLeaf, this.rightFollowLeaf];
+		for (const leaf of leaves) {
+			if (!leaf) continue;
+			try {
+				const tabHeaderEl = (leaf as unknown as { tabHeaderEl?: HTMLElement }).tabHeaderEl;
+				if (!tabHeaderEl) continue;
+				const width = tabHeaderEl.getBoundingClientRect().width;
+				tabHeaderEl.toggleClass('multifolio-tab-compact', width > 0 && width < COMPACT_TAB_WIDTH);
+			} catch {
+				// 标签页压缩失败不影响同步
+			}
+		}
+	}
+
+	/**
+	 * 给窗格间的分隔把手加 `.multifolio-seam`，CSS 用强调色画出跟随关系接缝。
+	 * 按几何位置匹配（把手右缘贴着某个参与窗格的右缘），不依赖宿主的 DOM 嵌套层级；
+	 * 最右侧窗格的外缘把手不标色。
+	 */
+	private updateSeamMarks(): void {
+		const leaves = [this.mainLeaf, this.leftFollowLeaf, this.rightFollowLeaf].filter(
+			(leaf): leaf is WorkspaceLeaf => !!leaf && this.isLeafValid(leaf)
+		);
+		if (leaves.length === 0) return;
+		try {
+			const doc = leaves[0].view.containerEl.ownerDocument ?? activeDocument;
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle.multifolio-seam')
+				.forEach((handle) => handle.removeClass('multifolio-seam'));
+			const leafRects = leaves
+				.map((leaf) => leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf')?.getBoundingClientRect())
+				.filter((rect): rect is DOMRect => !!rect && rect.width > 0);
+			if (leafRects.length === 0) return;
+			const maxRight = Math.max(...leafRects.map((rect) => rect.right));
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle').forEach((handle) => {
+				const rect = handle.getBoundingClientRect();
+				if (rect.width === 0 || rect.height === 0) return;
+				// 最右侧窗格的外缘不是接缝，不标色
+				if (rect.right >= maxRight - 1) return;
+				const matches = leafRects.some((leafRect) =>
+					Math.abs(rect.right - leafRect.right) <= 4 ||
+					Math.abs(rect.left - leafRect.right) <= 4
+				);
+				if (matches) handle.addClass('multifolio-seam');
+			});
+		} catch {
+			// 接缝标记失败不影响同步
+		}
+	}
+
+	/** 清除所有接缝把手标记。 */
+	private clearSeamMarks(): void {
+		try {
+			const doc = this.mainLeaf?.view.containerEl.ownerDocument
+				?? this.rightFollowLeaf?.view.containerEl.ownerDocument
+				?? this.leftFollowLeaf?.view.containerEl.ownerDocument
+				?? activeDocument;
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle.multifolio-seam')
+				.forEach((handle) => handle.removeClass('multifolio-seam'));
+		} catch {
+			// 清理失败不影响停止流程
+		}
+	}
+
+	/**
+	 * 在跟随窗格正文区创建边界占位节点（左栏 = 开头，右栏 = 结尾）。
+	 * 占位节点在滚动容器之外、`pointer-events: none`，不改变滚动几何。
+	 */
+	private ensureEdgePlaceholder(view: MarkdownView, role: 'left' | 'right'): void {
+		const edge: EdgeSide = role === 'left' ? 'start' : 'end';
+		const contentEl = view.contentEl;
+		if (!contentEl) return;
+		contentEl.addClass('multifolio-edge-host');
+		const placeholder = contentEl.createDiv({
+			cls: 'multifolio-edge-placeholder',
+			attr: { 'data-edge': edge },
+		});
+		const iconEl = placeholder.createSpan('multifolio-edge-icon');
+		setIcon(iconEl, edge === 'start' ? 'arrow-up-to-line' : 'arrow-down-to-line');
+		placeholder.createSpan({
+			cls: 'multifolio-edge-text',
+			text: t(edge === 'start' ? 'edgeAtStart' : 'edgeAtEnd'),
+		});
+	}
+
+	/** 清理窗格上的边界占位节点与状态类。 */
+	private clearEdgePlaceholders(view: MarkdownView): void {
+		const contentEl = view.contentEl;
+		if (!contentEl) return;
+		contentEl.removeClass('multifolio-edge-host');
+		contentEl.removeClass('multifolio-edge-at-start');
+		contentEl.removeClass('multifolio-edge-at-end');
+		contentEl.querySelectorAll('.multifolio-edge-placeholder').forEach((el) => el.remove());
+	}
+
+	/** 显示或隐藏边界占位：隐藏重复正文，只留居中的一句提示 + 图标。 */
+	private setEdgePlaceholder(leaf: WorkspaceLeaf | null, edge: EdgeSide, show: boolean): void {
+		if (!leaf || !this.isLeafValid(leaf)) return;
+		const view = leaf.view;
+		if (!(view instanceof MarkdownView)) return;
+		const contentEl = view.contentEl;
+		if (!contentEl) return;
+		const stateClass = edge === 'start' ? 'multifolio-edge-at-start' : 'multifolio-edge-at-end';
+		contentEl.toggleClass(stateClass, show);
+		const placeholder = contentEl.querySelector<HTMLElement>(
+			`.multifolio-edge-placeholder[data-edge="${edge}"]`
+		);
+		placeholder?.toggleClass('is-visible', show);
 	}
 
 	/**
@@ -1079,6 +1409,21 @@ export class DualPaneFollowMode {
 			this.resizeDebounceTimer = null;
 		}
 
+		// 边界占位、活动高亮与接缝色带始终收起（即使保留窗格标记供重载识别）
+		this.clearSeamMarks();
+		this.setEdgePlaceholder(this.leftFollowLeaf, 'start', false);
+		this.setEdgePlaceholder(this.rightFollowLeaf, 'end', false);
+		for (const leaf of [this.mainLeaf, this.rightFollowLeaf, this.leftFollowLeaf]) {
+			if (!leaf) continue;
+			try {
+				const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
+				leafEl?.removeClass('multifolio-pane-active');
+				leafEl?.removeClass('multifolio-compact-header');
+			} catch {
+				// 清理失败不影响停止流程
+			}
+		}
+
 		if (!options?.keepMarks) {
 			if (this.rightFollowLeaf) {
 				this.unmarkFollowLeaf(this.rightFollowLeaf);
@@ -1108,11 +1453,21 @@ export class DualPaneFollowMode {
 			const view = leaf.view;
 			if (view instanceof MarkdownView) {
 				const contentEl = view.contentEl;
-				if (contentEl) contentEl.removeAttribute('data-follow-mode');
-				view.containerEl.querySelectorAll('.multifolio-pane-role').forEach((el) => el.remove());
+				if (contentEl) {
+					contentEl.removeAttribute('data-follow-mode');
+					this.clearEdgePlaceholders(view);
+				}
+				view.containerEl
+					.querySelectorAll('.multifolio-pane-meta, .multifolio-pane-role, .multifolio-follow-badge')
+					.forEach((el) => el.remove());
 			}
-			const leafEl = leaf.view.containerEl.closest('.workspace-leaf');
-			if (leafEl) leafEl.removeAttribute('data-follow-mode');
+			const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
+			if (leafEl) {
+				leafEl.removeAttribute('data-follow-mode');
+				leafEl.removeClass('multifolio-pane-active');
+				leafEl.removeClass('multifolio-compact-header');
+			}
+			this.removeTabRoleBadge(leaf);
 		} catch {
 			// 清理失败不影响后续使用
 		}

@@ -207,6 +207,12 @@ export function createContainerEl(): HTMLElement {
 			removeAttribute(_name: string) {
 				/* noop */
 			},
+			addEventListener(_type: string, _listener: unknown, _options?: unknown) {
+				/* noop */
+			},
+			removeEventListener(_type: string, _listener: unknown, _options?: unknown) {
+				/* noop */
+			},
 			createDiv(options?: { cls?: string; text?: string }): HTMLElement {
 				const child = make("div");
 				if (options?.cls) child.addClass(options.cls);

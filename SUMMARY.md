@@ -13,14 +13,8 @@
 
 ## 文档
 - `README.md` - 英文文档 (主文档)
-- `docs/i18n/README.zh.md` - 简体中文 (6654 bytes)
-- `docs/i18n/README.zh-TW.md` - 繁體中文 (2988 bytes)
-- `docs/i18n/README.ja.md` - 日本語 (4867 bytes)
-- `docs/i18n/README.ko.md` - 한국어 (2539 bytes)
-- `docs/i18n/README.fr.md` - Français (2721 bytes)
-- `docs/i18n/README.de.md` - Deutsch (2568 bytes)
-- `docs/i18n/README.es.md` - Español (2732 bytes)
-- `docs/i18n/README.ar.md` - العربية (3180 bytes)
+- `docs/user-guide.md` - 完整使用指南
+- `docs/i18n/{en,zh,zh-TW,ja,ko,fr,de,es,ar}.md` - 9 种语言说明
 
 ## Folio: Multicolumn Workspace
 

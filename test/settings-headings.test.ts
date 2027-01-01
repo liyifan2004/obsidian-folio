@@ -46,12 +46,16 @@ function makeTab(): DualPaneSettingTab {
 	return tab;
 }
 
-/** 拿到声明式路径实际渲染出来的分组标题。 */
-function declarativeHeadings(): string[] {
-	const defs = makeTab().getSettingDefinitions() as unknown as Array<{
+/** 拿到声明式路径实际渲染出来的分组定义。 */
+function declarativeGroups(): Array<{ heading?: string }> {
+	return makeTab().getSettingDefinitions() as unknown as Array<{
 		heading?: string;
 	}>;
-	return defs.map((d) => d.heading ?? "");
+}
+
+/** 拿到声明式路径实际渲染出来的分组标题（无标题分区记为空串）。 */
+function declarativeHeadings(): string[] {
+	return declarativeGroups().map((d) => d.heading ?? "");
 }
 
 describe("设置页分组标题", () => {
@@ -78,10 +82,18 @@ describe("设置页分组标题", () => {
 		setLanguage("en");
 	});
 
-	it("9 种语言的分组标题都非空（漏翻译会静默回退英文）", () => {
+	it("第一个分区不加标题（状态 / 上手入口是只读信息）", () => {
 		for (const lang of getAvailableLanguages()) {
 			setLanguage(lang);
-			for (const heading of declarativeHeadings()) {
+			expect(declarativeGroups()[0]?.heading ?? "").toBe("");
+		}
+		setLanguage("en");
+	});
+
+	it("其余分组标题都非空（漏翻译会静默回退英文）", () => {
+		for (const lang of getAvailableLanguages()) {
+			setLanguage(lang);
+			for (const heading of declarativeHeadings().slice(1)) {
 				expect(heading.trim().length).toBeGreaterThan(0);
 			}
 		}

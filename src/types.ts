@@ -48,40 +48,52 @@ const translations: Record<Language, Record<string, string>> = {
 	en: {
 		// 设置
 		'settingOverlap': 'Content overlap',
-		'settingOverlapDesc': 'Number of lines of overlap between panes (0-10)',
+		'settingOverlapDesc': 'Number of lines of overlap between panes (0-10), estimated from the note line height',
 		'settingLanguage': 'Language',
 		'settingLanguageAuto': 'Auto (follow Obsidian)',
 		'settingLanguageDesc': 'Display language (auto-detected by default). Command names update after reloading the plugin.',
 		'settingsGeneral': 'Workspace',
+		'settingsAppearance': 'Appearance',
+		'settingStatus': 'Current status',
+		'settingHowToStart': 'How to start',
+		'settingHowToStartDesc': 'Open a note, then click the ribbon icon or search MultiFolio in the command palette.',
 		'settingHotkeys': 'Hotkeys',
-		'settingHotkeysDesc': 'Configure keyboard shortcuts in Obsidian settings → hotkeys',
-		
+		'settingHotkeysDesc': 'Click a command to open Obsidian settings → hotkeys with that command filtered',
+		'statusInactive': 'Not active',
+		'statusDual': 'Dual pane',
+		'statusTriple': 'Triple pane',
+		'followBadge': 'Follows main',
+		'edgeAtStart': 'Start of document',
+		'edgeAtEnd': 'End of document',
+
 		// 命令
 		'cmdToggle': 'Toggle dual pane mode',
 		'cmdToggleTriple': 'Toggle triple pane mode',
 		'cmdStop': 'Stop synchronized reading',
-		'cmdPageUp': 'Page up (both panes)',
-		'cmdPageDown': 'Page down (both panes)',
+		'cmdPageUp': 'Page up',
+		'cmdPageDown': 'Page down',
 		'cmdDoublePageUp': 'Double page up',
 		'cmdDoublePageDown': 'Double page down',
-		
+
 		// 菜单
 		'menuDualMode': 'Dual pane mode',
 		'menuTripleMode': 'Triple pane mode',
 		'menuStop': 'Stop',
-		
+
 		// 通知
-		'noticeNeedFile': 'Please open a file first',
-		'noticeNotSupported': 'Current view type not supported',
+		'noticeNeedFile': 'Open a note first',
+		'noticeNotSupported': 'This view is not a note. Switch to a note, then try again',
 		'noticeLeftClosed': 'Left pane closed, stop following',
 		'noticeRightClosed': 'Right pane closed, stop following',
 		'noticeStopped': 'Synchronized reading stopped',
 		'noticeDualStarted': 'Dual pane mode started',
 		'noticeTripleStarted': 'Triple pane mode started',
-		'noticeNotActive': 'Not in synchronized reading',
+		'noticeNotActive': 'Not syncing · click ribbon',
 		'noticeTripleDowngraded': 'Left pane closed, switched to dual pane mode',
 		'noticeStartingDual': 'Starting dual pane mode…',
 		'noticeStartingTriple': 'Starting triple pane mode…',
+		'noticeIntro': 'MultiFolio is ready: open a note, then click the ribbon icon or search MultiFolio in the command palette to start',
+		'emptyHint': 'Open a note, then click the ribbon icon or search MultiFolio to start',
 		'paneRoleMain': 'main',
 		'paneRoleLeft': 'left',
 		'paneRoleRight': 'right',
@@ -108,40 +120,52 @@ const translations: Record<Language, Record<string, string>> = {
 	zh: {
 		// 设置
 		'settingOverlap': '内容重叠行数',
-		'settingOverlapDesc': '两个窗格之间的重叠行数（0-10行）',
+		'settingOverlapDesc': '两个窗格之间的重叠行数（0-10 行），按正文行高估算',
 		'settingLanguage': '语言',
 		'settingLanguageAuto': '自动（跟随 Obsidian）',
 		'settingLanguageDesc': '显示语言（默认自动检测）。命令名称在重载插件后更新。',
 		'settingsGeneral': '工作区',
+		'settingsAppearance': '外观',
+		'settingStatus': '当前状态',
+		'settingHowToStart': '怎么开始',
+		'settingHowToStartDesc': '打开笔记后，点击左侧工具栏图标，或在命令面板搜索 MultiFolio。',
 		'settingHotkeys': '快捷键',
-		'settingHotkeysDesc': '在 Obsidian 设置 → 快捷键中配置',
-		
+		'settingHotkeysDesc': '点击命令可跳到 Obsidian 设置 → 快捷键并筛选该命令',
+		'statusInactive': '未激活',
+		'statusDual': '双栏模式',
+		'statusTriple': '三栏模式',
+		'followBadge': '跟随主栏',
+		'edgeAtStart': '已在开头',
+		'edgeAtEnd': '已在结尾',
+
 		// 命令
 		'cmdToggle': '切换双栏模式',
 		'cmdToggleTriple': '切换三栏模式',
 		'cmdStop': '停止同步阅读',
-		'cmdPageUp': '双栏上翻页',
-		'cmdPageDown': '双栏下翻页',
-		'cmdDoublePageUp': '双栏上翻两页',
-		'cmdDoublePageDown': '双栏下翻两页',
-		
+		'cmdPageUp': '上翻一页',
+		'cmdPageDown': '下翻一页',
+		'cmdDoublePageUp': '上翻两页',
+		'cmdDoublePageDown': '下翻两页',
+
 		// 菜单
 		'menuDualMode': '双栏模式',
 		'menuTripleMode': '三栏模式',
 		'menuStop': '停止',
-		
+
 		// 通知
-		'noticeNeedFile': '请先打开一个文件',
-		'noticeNotSupported': '当前视图类型不支持',
+		'noticeNeedFile': '先打开笔记再翻页',
+		'noticeNotSupported': '当前视图不是笔记，请切换到笔记后再试',
 		'noticeLeftClosed': '左侧窗格已关闭，停止跟随',
 		'noticeRightClosed': '右侧窗格已关闭，停止跟随',
 		'noticeStopped': '同步阅读已停止',
 		'noticeDualStarted': '双栏模式已启动',
 		'noticeTripleStarted': '三栏模式已启动',
-		'noticeNotActive': '当前未在同步阅读',
+		'noticeNotActive': '未同步 · 点左侧图标',
 		'noticeTripleDowngraded': '左侧窗格已关闭，已切换为双栏模式',
 		'noticeStartingDual': '正在启动双栏模式…',
 		'noticeStartingTriple': '正在启动三栏模式…',
+		'noticeIntro': 'MultiFolio 已就绪：打开一个笔记后，点击左侧工具栏图标，或在命令面板搜索 MultiFolio 开启同步阅读',
+		'emptyHint': '打开笔记后，点击左侧图标或搜索 MultiFolio 开启同步阅读',
 		'paneRoleMain': '主',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
@@ -151,8 +175,8 @@ const translations: Record<Language, Record<string, string>> = {
 		
 		// 功能说明
 		'featureSync': '同步滚动',
-		'featureSyncDesc': '主窗格滚动，跟随窗格自动跟随',
-		'featureTripleDesc': '左窗格（前一屏）+ 中窗格（主窗口）+ 右窗格（后一屏）',
+		'featureSyncDesc': '主窗格滚动，跟随栏自动跟随',
+		'featureTripleDesc': '前一屏 + 主窗格 + 后一屏',
 		'featurePageUpDesc': '同时向上滚动一页',
 		'featurePageDownDesc': '同时向下滚动一页',
 		
@@ -168,40 +192,52 @@ const translations: Record<Language, Record<string, string>> = {
 	'zh-TW': {
 		// 設置
 		'settingOverlap': '內容重疊行數',
-		'settingOverlapDesc': '兩個窗格之間的重疊行數（0-10行）',
+		'settingOverlapDesc': '兩個窗格之間的重疊行數（0-10 行），按正文行高估算',
 		'settingLanguage': '語言',
 		'settingLanguageAuto': '自動（跟隨 Obsidian）',
 		'settingLanguageDesc': '顯示語言（預設自動檢測）。命令名稱在重載外掛後更新。',
 		'settingsGeneral': '工作區',
+		'settingsAppearance': '外觀',
+		'settingStatus': '目前狀態',
+		'settingHowToStart': '如何開始',
+		'settingHowToStartDesc': '開啟筆記後，點擊左側工具列圖示，或在命令面板搜尋 MultiFolio。',
 		'settingHotkeys': '快捷鍵',
-		'settingHotkeysDesc': '在 Obsidian 設定 → 快捷鍵中設定',
-		
+		'settingHotkeysDesc': '點擊命令可跳到 Obsidian 設定 → 快捷鍵並篩選該命令',
+		'statusInactive': '未啟用',
+		'statusDual': '雙欄模式',
+		'statusTriple': '三欄模式',
+		'followBadge': '跟隨主欄',
+		'edgeAtStart': '已在開頭',
+		'edgeAtEnd': '已在結尾',
+
 		// 命令
 		'cmdToggle': '切換雙欄模式',
 		'cmdToggleTriple': '切換三欄模式',
 		'cmdStop': '停止同步閱讀',
-		'cmdPageUp': '雙欄上翻頁',
-		'cmdPageDown': '雙欄下翻頁',
-		'cmdDoublePageUp': '雙欄上翻兩頁',
-		'cmdDoublePageDown': '雙欄下翻兩頁',
-		
+		'cmdPageUp': '上翻一頁',
+		'cmdPageDown': '下翻一頁',
+		'cmdDoublePageUp': '上翻兩頁',
+		'cmdDoublePageDown': '下翻兩頁',
+
 		// 菜單
 		'menuDualMode': '雙欄模式',
 		'menuTripleMode': '三欄模式',
 		'menuStop': '停止',
-		
+
 		// 通知
-		'noticeNeedFile': '請先開啟一個檔案',
-		'noticeNotSupported': '目前檢視類型不支援',
+		'noticeNeedFile': '先開啟筆記再翻頁',
+		'noticeNotSupported': '目前檢視不是筆記，請切換到筆記後再試',
 		'noticeLeftClosed': '左側窗格已關閉，停止跟隨',
 		'noticeRightClosed': '右側窗格已關閉，停止跟隨',
 		'noticeStopped': '同步閱讀已停止',
 		'noticeDualStarted': '雙欄模式已啟動',
 		'noticeTripleStarted': '三欄模式已啟動',
-		'noticeNotActive': '目前未在同步閱讀',
+		'noticeNotActive': '未同步 · 點左側圖示',
 		'noticeTripleDowngraded': '左側窗格已關閉，已切換為雙欄模式',
 		'noticeStartingDual': '正在啟動雙欄模式…',
 		'noticeStartingTriple': '正在啟動三欄模式…',
+		'noticeIntro': 'MultiFolio 已就緒：開啟筆記後，點擊左側工具列圖示，或在命令面板搜尋 MultiFolio 開始同步閱讀',
+		'emptyHint': '開啟筆記後，點擊左側圖示或搜尋 MultiFolio 開始同步閱讀',
 		'paneRoleMain': '主',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
@@ -211,8 +247,8 @@ const translations: Record<Language, Record<string, string>> = {
 		
 		// 功能說明
 		'featureSync': '同步捲動',
-		'featureSyncDesc': '主窗格捲動，跟隨窗格自動跟隨',
-		'featureTripleDesc': '左窗格（前一屏）+ 中窗格（主視窗）+ 右窗格（後一屏）',
+		'featureSyncDesc': '主窗格捲動，跟隨欄自動跟隨',
+		'featureTripleDesc': '前一屏 + 主窗格 + 後一屏',
 		'featurePageUpDesc': '同時向上捲動一頁',
 		'featurePageDownDesc': '同時向下捲動一頁',
 		
@@ -229,40 +265,52 @@ const translations: Record<Language, Record<string, string>> = {
 	ja: {
 		// 設定
 		'settingOverlap': '内容の重複行数',
-		'settingOverlapDesc': 'ペイン間の重複行数（0-10行）',
+		'settingOverlapDesc': 'ペイン間の重複行数（0-10行、本文の行高で推定）',
 		'settingLanguage': '言語',
 		'settingLanguageAuto': '自動（Obsidian に合わせる）',
 		'settingLanguageDesc': '表示言語（デフォルトで自動検出）。コマンド名はプラグインの再読み込み後に更新されます。',
 		'settingsGeneral': 'ワークスペース',
+		'settingsAppearance': '外観',
+		'settingStatus': '現在の状態',
+		'settingHowToStart': 'はじめ方',
+		'settingHowToStartDesc': 'ノートを開き、左のリボンアイコンをクリックするか、コマンドパレットで MultiFolio を検索します。',
 		'settingHotkeys': 'ホットキー',
-		'settingHotkeysDesc': 'Obsidian 設定 → ホットキーで設定',
-		
+		'settingHotkeysDesc': 'コマンドをクリックすると Obsidian 設定 → ホットキーでそのコマンドを絞り込みます',
+		'statusInactive': '未起動',
+		'statusDual': '2ペインモード',
+		'statusTriple': '3ペインモード',
+		'followBadge': 'メインに追従',
+		'edgeAtStart': '文書の先頭です',
+		'edgeAtEnd': '文書の末尾です',
+
 		// コマンド
 		'cmdToggle': '2ペインモードを切り替え',
 		'cmdToggleTriple': '3ペインモードを切り替え',
 		'cmdStop': '同期読み込みを停止',
-		'cmdPageUp': '両方のペインを1ページ上へ',
-		'cmdPageDown': '両方のペインを1ページ下へ',
-		'cmdDoublePageUp': '両方のペインを2ページ上へ',
-		'cmdDoublePageDown': '両方のペインを2ページ下へ',
-		
+		'cmdPageUp': '1ページ上へ',
+		'cmdPageDown': '1ページ下へ',
+		'cmdDoublePageUp': '2ページ上へ',
+		'cmdDoublePageDown': '2ページ下へ',
+
 		// メニュー
 		'menuDualMode': '2ペインモード',
 		'menuTripleMode': '3ペインモード',
 		'menuStop': '停止',
-		
+
 		// 通知
-		'noticeNeedFile': 'ファイルを開いてください',
-		'noticeNotSupported': '現在のビュータイプはサポートされていません',
+		'noticeNeedFile': 'ノートを開いてからページ送り',
+		'noticeNotSupported': 'このビューはノートではありません。ノートに切り替えてから再試行してください',
 		'noticeLeftClosed': '左ペインが閉じられました',
 		'noticeRightClosed': '右ペインが閉じられました',
 		'noticeStopped': '同期読み込みを停止しました',
 		'noticeDualStarted': '2ペインモードを開始しました',
 		'noticeTripleStarted': '3ペインモードを開始しました',
-		'noticeNotActive': '同期読み込み中ではありません',
+		'noticeNotActive': '未同期 · リボンをクリック',
 		'noticeTripleDowngraded': '左ペインが閉じられたため、2ペインモードに切り替えました',
 		'noticeStartingDual': '2ペインモードを開始しています…',
 		'noticeStartingTriple': '3ペインモードを開始しています…',
+		'noticeIntro': 'MultiFolio の準備ができました。ノートを開き、リボンアイコンをクリックするか、コマンドパレットで MultiFolio を検索して開始してください',
+		'emptyHint': 'ノートを開き、リボンアイコンをクリックするか、コマンドパレットで MultiFolio を検索して開始します',
 		'paneRoleMain': 'メイン',
 		'paneRoleLeft': '左',
 		'paneRoleRight': '右',
@@ -290,40 +338,52 @@ const translations: Record<Language, Record<string, string>> = {
 	ko: {
 		// 설정
 		'settingOverlap': '콘텐츠 중복 줄 수',
-		'settingOverlapDesc': '창 간 중복 줄 수 (0-10줄)',
+		'settingOverlapDesc': '창 간 중복 줄 수 (0-10줄, 본문 줄 높이로 추정)',
 		'settingLanguage': '언어',
 		'settingLanguageAuto': '자동 (Obsidian 설정 따름)',
 		'settingLanguageDesc': '표시 언어 (기본값: 자동 감지). 명령어 이름은 플러그인을 다시 로드한 후 업데이트됩니다.',
 		'settingsGeneral': '작업 공간',
+		'settingsAppearance': '모양',
+		'settingStatus': '현재 상태',
+		'settingHowToStart': '시작 방법',
+		'settingHowToStartDesc': '노트를 연 뒤 왼쪽 리본 아이콘을 클릭하거나 명령 팔레트에서 MultiFolio를 검색하세요.',
 		'settingHotkeys': '단축키',
-		'settingHotkeysDesc': 'Obsidian 설정 → 단축키에서 설정',
-		
+		'settingHotkeysDesc': '명령을 클릭하면 Obsidian 설정 → 단축키에서 해당 명령으로 필터링됩니다',
+		'statusInactive': '비활성',
+		'statusDual': '2창 모드',
+		'statusTriple': '3창 모드',
+		'followBadge': '메인 따라가기',
+		'edgeAtStart': '문서의 시작',
+		'edgeAtEnd': '문서의 끝',
+
 		// 명령어
 		'cmdToggle': '2창 모드 전환',
 		'cmdToggleTriple': '3창 모드 전환',
 		'cmdStop': '동기화 읽기 중지',
-		'cmdPageUp': '양쪽 창 페이지 위로',
-		'cmdPageDown': '양쪽 창 페이지 아래로',
-		'cmdDoublePageUp': '양쪽 창 2페이지 위로',
-		'cmdDoublePageDown': '양쪽 창 2페이지 아래로',
-		
+		'cmdPageUp': '한 페이지 위로',
+		'cmdPageDown': '한 페이지 아래로',
+		'cmdDoublePageUp': '두 페이지 위로',
+		'cmdDoublePageDown': '두 페이지 아래로',
+
 		// 메뉴
 		'menuDualMode': '2창 모드',
 		'menuTripleMode': '3창 모드',
 		'menuStop': '중지',
-		
+
 		// 알림
-		'noticeNeedFile': '파일을 먼저 열어주세요',
-		'noticeNotSupported': '현재 보기 유형은 지원되지 않습니다',
+		'noticeNeedFile': '노트 연 뒤 페이지 넘기기',
+		'noticeNotSupported': '현재 보기는 노트가 아닙니다. 노트로 전환한 뒤 다시 시도하세요',
 		'noticeLeftClosed': '왼쪽 창이 닫혔습니다',
 		'noticeRightClosed': '오른쪽 창이 닫혔습니다',
 		'noticeStopped': '동기화 읽기가 중지되었습니다',
 		'noticeDualStarted': '2창 모드가 시작되었습니다',
 		'noticeTripleStarted': '3창 모드가 시작되었습니다',
-		'noticeNotActive': '동기화 읽기 중이 아닙니다',
+		'noticeNotActive': '미동기 · 리본 클릭',
 		'noticeTripleDowngraded': '왼쪽 창이 닫혀 2창 모드로 전환했습니다',
 		'noticeStartingDual': '2창 모드를 시작하는 중…',
 		'noticeStartingTriple': '3창 모드를 시작하는 중…',
+		'noticeIntro': 'MultiFolio가 준비되었습니다. 노트를 연 뒤 리본 아이콘을 클릭하거나 명령 팔레트에서 MultiFolio를 검색해 시작하세요',
+		'emptyHint': '노트를 연 뒤 리본 아이콘을 클릭하거나 명령 팔레트에서 MultiFolio를 검색해 시작하세요',
 		'paneRoleMain': '메인',
 		'paneRoleLeft': '왼쪽',
 		'paneRoleRight': '오른쪽',
@@ -351,40 +411,52 @@ const translations: Record<Language, Record<string, string>> = {
 	fr: {
 		// Paramètres
 		'settingOverlap': 'Chevauchement',
-		'settingOverlapDesc': "Nombre de lignes de chevauchement entre les volets (0-10)",
+		'settingOverlapDesc': "Nombre de lignes de chevauchement entre les volets (0-10), estimé d'après la hauteur de ligne du texte",
 		'settingLanguage': 'Langue',
 		'settingLanguageAuto': 'Auto (suivre Obsidian)',
 		'settingLanguageDesc': 'Langue d\'affichage (détection automatique par défaut). Les noms de commandes sont mis à jour après rechargement du plugin.',
 		'settingsGeneral': 'Espace de travail',
+		'settingsAppearance': 'Apparence',
+		'settingStatus': 'État actuel',
+		'settingHowToStart': 'Pour commencer',
+		'settingHowToStartDesc': "Ouvrez une note, puis cliquez sur l'icône du ruban ou recherchez MultiFolio dans la palette de commandes.",
 		'settingHotkeys': 'Raccourcis',
-		'settingHotkeysDesc': 'Configurer dans Obsidian → Raccourcis',
-		
+		'settingHotkeysDesc': 'Cliquez sur une commande pour ouvrir les paramètres Obsidian → Raccourcis avec cette commande filtrée',
+		'statusInactive': 'Inactif',
+		'statusDual': 'Mode 2 volets',
+		'statusTriple': 'Mode 3 volets',
+		'followBadge': 'Suit le principal',
+		'edgeAtStart': 'Début du document',
+		'edgeAtEnd': 'Fin du document',
+
 		// Commandes
 		'cmdToggle': 'Activer/Désactiver mode 2 volets',
 		'cmdToggleTriple': 'Activer/Désactiver mode 3 volets',
 		'cmdStop': 'Arrêter la lecture synchronisée',
-		'cmdPageUp': 'Page précédente (les deux volets)',
-		'cmdPageDown': 'Page suivante (les deux volets)',
+		'cmdPageUp': 'Page précédente',
+		'cmdPageDown': 'Page suivante',
 		'cmdDoublePageUp': 'Page précédente x2',
 		'cmdDoublePageDown': 'Page suivante x2',
-		
+
 		// Menu
 		'menuDualMode': 'Mode 2 volets',
 		'menuTripleMode': 'Mode 3 volets',
 		'menuStop': 'Arrêter',
-		
+
 		// Notifications
-		'noticeNeedFile': 'Veuillez ouvrir un fichier',
-		'noticeNotSupported': 'Type de vue non supporté',
+		'noticeNeedFile': 'Ouvrez une note pour tourner',
+		'noticeNotSupported': "Cette vue n'est pas une note. Passez sur une note puis réessayez",
 		'noticeLeftClosed': 'Volet gauche fermé',
 		'noticeRightClosed': 'Volet droit fermé',
 		'noticeStopped': 'Lecture synchronisée arrêtée',
 		'noticeDualStarted': 'Mode 2 volets activé',
 		'noticeTripleStarted': 'Mode 3 volets activé',
-		'noticeNotActive': 'Pas en lecture synchronisée',
+		'noticeNotActive': 'Pas synchro · cliquez ruban',
 		'noticeTripleDowngraded': 'Volet gauche fermé, passage en mode 2 volets',
 		'noticeStartingDual': 'Activation du mode 2 volets…',
 		'noticeStartingTriple': 'Activation du mode 3 volets…',
+		'noticeIntro': "MultiFolio est prêt : ouvrez une note, puis cliquez sur l'icône du ruban ou recherchez MultiFolio dans la palette de commandes pour démarrer",
+		'emptyHint': "Ouvrez une note, puis cliquez sur l'icône du ruban ou recherchez MultiFolio pour démarrer",
 		'paneRoleMain': 'principal',
 		'paneRoleLeft': 'gauche',
 		'paneRoleRight': 'droite',
@@ -412,40 +484,52 @@ const translations: Record<Language, Record<string, string>> = {
 	de: {
 		// Einstellungen
 		'settingOverlap': 'Überlappung',
-		'settingOverlapDesc': 'Anzahl der überlappenden Zeilen (0-10)',
+		'settingOverlapDesc': 'Anzahl der überlappenden Zeilen (0-10), geschätzt aus der Zeilenhöhe des Textes',
 		'settingLanguage': 'Sprache',
 		'settingLanguageAuto': 'Automatisch (Obsidian folgen)',
 		'settingLanguageDesc': 'Anzeigesprache (Standard: automatisch). Befehlsnamen werden nach dem Neuladen des Plugins aktualisiert.',
 		'settingsGeneral': 'Arbeitsbereich',
+		'settingsAppearance': 'Darstellung',
+		'settingStatus': 'Aktueller Status',
+		'settingHowToStart': 'So starten Sie',
+		'settingHowToStartDesc': 'Öffnen Sie eine Notiz und klicken Sie dann auf das Ribbon-Symbol oder suchen Sie MultiFolio in der Befehlspalette.',
 		'settingHotkeys': 'Tastenkürzel',
-		'settingHotkeysDesc': 'In Obsidian Einstellungen → Tastenkürzel konfigurieren',
-		
+		'settingHotkeysDesc': 'Klicken Sie auf einen Befehl, um die Obsidian-Einstellungen → Tastenkürzel mit diesem Befehl gefiltert zu öffnen',
+		'statusInactive': 'Nicht aktiv',
+		'statusDual': '2-Fenster-Modus',
+		'statusTriple': '3-Fenster-Modus',
+		'followBadge': 'Folgt Haupt',
+		'edgeAtStart': 'Anfang des Dokuments',
+		'edgeAtEnd': 'Ende des Dokuments',
+
 		// Befehle
 		'cmdToggle': '2-Fenster-Modus umschalten',
 		'cmdToggleTriple': '3-Fenster-Modus umschalten',
 		'cmdStop': 'Synchronisiertes Lesen stoppen',
-		'cmdPageUp': 'Seite nach oben (beide Fenster)',
-		'cmdPageDown': 'Seite nach unten (beide Fenster)',
+		'cmdPageUp': 'Seite nach oben',
+		'cmdPageDown': 'Seite nach unten',
 		'cmdDoublePageUp': 'Zwei Seiten nach oben',
 		'cmdDoublePageDown': 'Zwei Seiten nach unten',
-		
+
 		// Menü
 		'menuDualMode': '2-Fenster-Modus',
 		'menuTripleMode': '3-Fenster-Modus',
 		'menuStop': 'Stoppen',
-		
+
 		// Benachrichtigungen
-		'noticeNeedFile': 'Bitte öffnen Sie eine Datei',
-		'noticeNotSupported': 'Ansichtstyp nicht unterstützt',
+		'noticeNeedFile': 'Erst Notiz öffnen, dann blättern',
+		'noticeNotSupported': 'Diese Ansicht ist keine Notiz. Wechseln Sie zu einer Notiz und versuchen Sie es erneut',
 		'noticeLeftClosed': 'Linkes Fenster geschlossen',
 		'noticeRightClosed': 'Rechtes Fenster geschlossen',
 		'noticeStopped': 'Synchronisiertes Lesen gestoppt',
 		'noticeDualStarted': '2-Fenster-Modus gestartet',
 		'noticeTripleStarted': '3-Fenster-Modus gestartet',
-		'noticeNotActive': 'Kein synchronisiertes Lesen aktiv',
+		'noticeNotActive': 'Nicht synchron · Ribbon klicken',
 		'noticeTripleDowngraded': 'Linkes Fenster geschlossen, auf 2-Fenster-Modus umgeschaltet',
 		'noticeStartingDual': '2-Fenster-Modus wird gestartet…',
 		'noticeStartingTriple': '3-Fenster-Modus wird gestartet…',
+		'noticeIntro': 'MultiFolio ist bereit: Öffnen Sie eine Notiz und klicken Sie dann auf das Ribbon-Symbol oder suchen Sie MultiFolio in der Befehlspalette, um zu starten',
+		'emptyHint': 'Öffnen Sie eine Notiz und klicken Sie auf das Ribbon-Symbol oder suchen Sie MultiFolio, um zu starten',
 		'paneRoleMain': 'Haupt',
 		'paneRoleLeft': 'links',
 		'paneRoleRight': 'rechts',
@@ -473,40 +557,52 @@ const translations: Record<Language, Record<string, string>> = {
 	es: {
 		// Configuración
 		'settingOverlap': 'Solapamiento',
-		'settingOverlapDesc': 'Número de líneas de solapamiento (0-10)',
+		'settingOverlapDesc': 'Número de líneas de solapamiento entre paneles (0-10), estimado según la altura de línea del texto',
 		'settingLanguage': 'Idioma',
 		'settingLanguageAuto': 'Automático (seguir Obsidian)',
 		'settingLanguageDesc': 'Idioma de visualización (detección automática por defecto). Los nombres de comandos se actualizan al recargar el complemento.',
 		'settingsGeneral': 'Espacio de trabajo',
+		'settingsAppearance': 'Apariencia',
+		'settingStatus': 'Estado actual',
+		'settingHowToStart': 'Cómo empezar',
+		'settingHowToStartDesc': 'Abre una nota y haz clic en el icono de la cinta o busca MultiFolio en la paleta de comandos.',
 		'settingHotkeys': 'Atajos',
-		'settingHotkeysDesc': 'Configurar en Obsidian → Atajos',
-		
+		'settingHotkeysDesc': 'Haz clic en un comando para abrir los ajustes de Obsidian → Atajos con ese comando filtrado',
+		'statusInactive': 'Inactivo',
+		'statusDual': 'Modo 2 paneles',
+		'statusTriple': 'Modo 3 paneles',
+		'followBadge': 'Sigue principal',
+		'edgeAtStart': 'Inicio del documento',
+		'edgeAtEnd': 'Fin del documento',
+
 		// Comandos
 		'cmdToggle': 'Alternar modo 2 paneles',
 		'cmdToggleTriple': 'Alternar modo 3 paneles',
 		'cmdStop': 'Detener lectura sincronizada',
-		'cmdPageUp': 'Página anterior (ambos paneles)',
-		'cmdPageDown': 'Página siguiente (ambos paneles)',
+		'cmdPageUp': 'Página anterior',
+		'cmdPageDown': 'Página siguiente',
 		'cmdDoublePageUp': 'Dos páginas arriba',
 		'cmdDoublePageDown': 'Dos páginas abajo',
-		
+
 		// Menú
 		'menuDualMode': 'Modo 2 paneles',
 		'menuTripleMode': 'Modo 3 paneles',
 		'menuStop': 'Detener',
-		
+
 		// Notificaciones
-		'noticeNeedFile': 'Abra un archivo primero',
-		'noticeNotSupported': 'Tipo de vista no soportado',
+		'noticeNeedFile': 'Abre una nota para pasar',
+		'noticeNotSupported': 'Esta vista no es una nota. Cambia a una nota y vuelve a intentarlo',
 		'noticeLeftClosed': 'Panel izquierdo cerrado',
 		'noticeRightClosed': 'Panel derecho cerrado',
 		'noticeStopped': 'Lectura sincronizada detenida',
 		'noticeDualStarted': 'Modo 2 paneles iniciado',
 		'noticeTripleStarted': 'Modo 3 paneles iniciado',
-		'noticeNotActive': 'No hay lectura sincronizada activa',
+		'noticeNotActive': 'Sin sincronizar · cinta',
 		'noticeTripleDowngraded': 'Panel izquierdo cerrado, cambiado a modo 2 paneles',
 		'noticeStartingDual': 'Iniciando modo 2 paneles…',
 		'noticeStartingTriple': 'Iniciando modo 3 paneles…',
+		'noticeIntro': 'MultiFolio está listo: abre una nota y haz clic en el icono de la cinta o busca MultiFolio en la paleta de comandos para empezar',
+		'emptyHint': 'Abre una nota y haz clic en el icono de la cinta o busca MultiFolio para empezar',
 		'paneRoleMain': 'principal',
 		'paneRoleLeft': 'izquierda',
 		'paneRoleRight': 'derecha',
@@ -534,40 +630,52 @@ const translations: Record<Language, Record<string, string>> = {
 	ar: {
 		// الإعدادات
 		'settingOverlap': 'التداخل',
-		'settingOverlapDesc': 'عدد أسطر التداخل (0-10)',
+		'settingOverlapDesc': 'عدد أسطر التداخل بين النوافذ (0-10) مقدرة من ارتفاع سطر النص',
 		'settingLanguage': 'اللغة',
 		'settingLanguageAuto': 'تلقائي (تبع Obsidian)',
 		'settingLanguageDesc': 'لغة العرض (الكشف التلقائي افتراضيًا). تُحدَّث أسماء الأوامر بعد إعادة تحميل الإضافة.',
 		'settingsGeneral': 'مساحة العمل',
+		'settingsAppearance': 'المظهر',
+		'settingStatus': 'الحالة الحالية',
+		'settingHowToStart': 'كيفية البدء',
+		'settingHowToStartDesc': 'افتح ملاحظة ثم انقر على أيقونة الشريط الجانبي أو ابحث عن MultiFolio في لوحة الأوامر.',
 		'settingHotkeys': 'اختصارات لوحة المفاتيح',
-		'settingHotkeysDesc': 'تكوين في إعدادات Obsidian → اختصارات',
-		
+		'settingHotkeysDesc': 'انقر على أمر لفتح إعدادات Obsidian → اختصارات مع تصفية هذا الأمر',
+		'statusInactive': 'غير مفعّل',
+		'statusDual': 'وضع نافذتين',
+		'statusTriple': 'وضع ثلاث نوافذ',
+		'followBadge': 'يتبع الرئيسية',
+		'edgeAtStart': 'بداية المستند',
+		'edgeAtEnd': 'نهاية المستند',
+
 		// الأوامر
 		'cmdToggle': 'تبديل وضع نافذتين',
 		'cmdToggleTriple': 'تبديل وضع ثلاث نوافذ',
 		'cmdStop': 'إيقاف القراءة المتزامنة',
-		'cmdPageUp': 'صفحة للأعلى (النافذتين)',
-		'cmdPageDown': 'صفحة للأسفل (النافذتين)',
+		'cmdPageUp': 'صفحة للأعلى',
+		'cmdPageDown': 'صفحة للأسفل',
 		'cmdDoublePageUp': 'صفحتان للأعلى',
 		'cmdDoublePageDown': 'صفحتان للأسفل',
-		
+
 		// القائمة
 		'menuDualMode': 'وضع نافذتين',
 		'menuTripleMode': 'وضع ثلاث نوافذ',
 		'menuStop': 'إيقاف',
-		
+
 		// الإشعارات
-		'noticeNeedFile': 'الرجاء فتح ملف أولاً',
-		'noticeNotSupported': 'نوع العرض غير مدعوم',
+		'noticeNeedFile': 'افتح ملاحظة أولاً للتنقل',
+		'noticeNotSupported': 'هذا العرض ليس ملاحظة. انتقل إلى ملاحظة ثم حاول مرة أخرى',
 		'noticeLeftClosed': 'تم إغلاق النافذة اليسرى',
 		'noticeRightClosed': 'تم إغلاق النافذة اليمنى',
 		'noticeStopped': 'تم إيقاف القراءة المتزامنة',
 		'noticeDualStarted': 'تم تشغيل وضع نافذتين',
 		'noticeTripleStarted': 'تم تشغيل وضع ثلاث نوافذ',
-		'noticeNotActive': 'لست في وضع القراءة المتزامنة',
+		'noticeNotActive': 'غير متزامن · أيقونة الشريط',
 		'noticeTripleDowngraded': 'تم إغلاق النافذة اليسرى، وتم التبديل إلى وضع نافذتين',
 		'noticeStartingDual': 'جارٍ تشغيل وضع نافذتين…',
 		'noticeStartingTriple': 'جارٍ تشغيل وضع ثلاث نوافذ…',
+		'noticeIntro': 'MultiFolio جاهز: افتح ملاحظة ثم انقر على أيقونة الشريط الجانبي أو ابحث عن MultiFolio في لوحة الأوامر للبدء',
+		'emptyHint': 'افتح ملاحظة ثم انقر على أيقونة الشريط الجانبي أو ابحث عن MultiFolio للبدء',
 		'paneRoleMain': 'رئيسي',
 		'paneRoleLeft': 'يسار',
 		'paneRoleRight': 'يمين',
@@ -663,11 +771,13 @@ export function getAvailableLanguages(): Language[] {
 export interface DualPanePluginSettings {
 	overlapLines: number;
 	language: LanguageSetting;
+	seenIntro: boolean;
 }
 
 export const DEFAULT_SETTINGS: DualPanePluginSettings = {
 	overlapLines: 2,
-	language: 'auto'
+	language: 'auto',
+	seenIntro: false
 };
 
 // 语言设置：'auto' = 跟随 Obsidian 界面语言

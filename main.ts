@@ -1,7 +1,9 @@
 import {
 	Plugin,
 	Menu,
-	Notice
+	Notice,
+	MarkdownView,
+	setIcon
 } from 'obsidian';
 import { DualPaneFollowMode, ViewMode } from './src/followMode';
 import { DualPanePluginSettings, DEFAULT_SETTINGS, t, resolveLanguage, setLanguage } from './src/types';
@@ -21,6 +23,8 @@ export default class DualPaneSyncPlugin extends Plugin {
 	settings: DualPanePluginSettings;
 	followMode: DualPaneFollowMode;
 	private ribbonEl: HTMLElement | null = null;
+	private settingTab: DualPaneSettingTab | null = null;
+	private emptyHintTimer: number | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -39,6 +43,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'toggle-dual-pane',
 			name: t('cmdToggle'),
+			icon: 'columns',
 			callback: () => this.toggleMode('dual')
 		});
 
@@ -46,51 +51,90 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'toggle-triple-pane',
 			name: t('cmdToggleTriple'),
+			icon: 'layout-grid',
 			callback: () => this.toggleMode('triple')
 		});
 
-		// 停止同步命令
+		// 停止同步命令：未激活时不出现在命令面板里；从热键或自动化执行时给出说明性提示
 		this.addCommand({
 			id: 'stop-follow-mode',
 			name: t('cmdStop'),
-			callback: () => {
-				if (this.followMode.isFollowing()) {
-					this.followMode.stopFollowMode();
-				} else {
+			icon: 'square',
+			checkCallback: (checking: boolean) => {
+				if (checking) return this.followMode.isFollowing();
+				if (!this.followMode.isFollowing()) {
 					new Notice(t('noticeNotActive'));
+					return false;
 				}
+				this.followMode.stopFollowMode();
+				return true;
 			}
 		});
 
-		// 翻页命令
+		// 翻页命令：没有 markdown 视图时不出现在命令面板里；直接执行时提示先打开笔记
+		const hasMarkdownView = (): boolean =>
+			this.app.workspace.getActiveViewOfType(MarkdownView) !== null;
+
 		this.addCommand({
 			id: 'page-up',
 			name: t('cmdPageUp'),
-			callback: () => this.followMode.pageScroll('up')
+			icon: 'arrow-up',
+			checkCallback: (checking: boolean) => {
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('up');
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'page-down',
 			name: t('cmdPageDown'),
-			callback: () => this.followMode.pageScroll('down')
+			icon: 'arrow-down',
+			checkCallback: (checking: boolean) => {
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('down');
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'double-page-up',
 			name: t('cmdDoublePageUp'),
-		callback: () => {
-			this.followMode.pageScroll('up');
-			window.setTimeout(() => this.followMode.pageScroll('up'), 50);
-		}
+			icon: 'chevrons-up',
+			checkCallback: (checking: boolean) => {
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('up');
+				window.setTimeout(() => this.followMode.pageScroll('up'), 50);
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'double-page-down',
 			name: t('cmdDoublePageDown'),
-		callback: () => {
-			this.followMode.pageScroll('down');
-			window.setTimeout(() => this.followMode.pageScroll('down'), 50);
-		}
+			icon: 'chevrons-down',
+			checkCallback: (checking: boolean) => {
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('down');
+				window.setTimeout(() => this.followMode.pageScroll('down'), 50);
+				return true;
+			}
 		});
 
 		// ========== 工具栏图标 ==========
@@ -101,7 +145,51 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.updateActiveState(this.followMode.isFollowing(), this.followMode.getCurrentMode());
 
 		// ========== 设置标签页 ==========
-		this.addSettingTab(new DualPaneSettingTab(this.app, this));
+		this.settingTab = new DualPaneSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
+
+		// 首次启用时给一次上手提示（只弹一次，标记落在 settings 内随声明式设置一并持久化）
+		if (!this.settings.seenIntro) {
+			this.settings.seenIntro = true;
+			void this.saveSettings();
+			new Notice(t('noticeIntro'), 8000);
+		}
+
+		// 空白标签页里的轻提示：跟随工作区变化更新（稍作延迟，等空状态 DOM 渲染完）
+		this.app.workspace.onLayoutReady(() => this.scheduleEmptyWorkspaceHint());
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.scheduleEmptyWorkspaceHint()));
+		this.registerEvent(this.app.workspace.on('file-open', () => this.scheduleEmptyWorkspaceHint()));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.scheduleEmptyWorkspaceHint()));
+	}
+
+	/** 延迟刷新空白页轻提示，避免 layout-change 接连触发时反复重排。 */
+	private scheduleEmptyWorkspaceHint(): void {
+		if (this.emptyHintTimer !== null) window.clearTimeout(this.emptyHintTimer);
+		this.emptyHintTimer = window.setTimeout(() => {
+			this.emptyHintTimer = null;
+			this.updateEmptyWorkspaceHint();
+		}, 80);
+	}
+
+	/** 在空白标签页的空状态下方放一行 MultiFolio 上手轻提示（不注入其它视图）。 */
+	private updateEmptyWorkspaceHint(): void {
+		try {
+			const doc = activeDocument;
+			doc.querySelectorAll<HTMLElement>('.multifolio-empty-hint').forEach((el) => el.remove());
+			if (this.followMode?.isFollowing()) return;
+			const contents = Array.from(
+				doc.querySelectorAll<HTMLElement>('.workspace-leaf-content[data-type="empty"] .view-content')
+			);
+			for (const content of contents) {
+				const container = content.querySelector<HTMLElement>('.empty-state-container') ?? content;
+				const hintEl = container.createDiv({ cls: 'multifolio-empty-hint' });
+				const iconEl = hintEl.createSpan('multifolio-empty-hint-icon');
+				setIcon(iconEl, 'columns');
+				hintEl.createSpan({ cls: 'multifolio-empty-hint-text', text: t('emptyHint') });
+			}
+		} catch {
+			// 轻提示失败不影响插件其余功能
+		}
 	}
 
 	onunload() {
@@ -109,6 +197,12 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (this.followMode) {
 			this.followMode.destroy();
 		}
+		if (this.emptyHintTimer !== null) {
+			window.clearTimeout(this.emptyHintTimer);
+			this.emptyHintTimer = null;
+		}
+		activeDocument.querySelectorAll<HTMLElement>('.multifolio-empty-hint').forEach((el) => el.remove());
+		this.settingTab = null;
 	}
 
 	/**
@@ -122,11 +216,19 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (!this.ribbonEl) return;
 		this.ribbonEl.toggleClass('multifolio-ribbon-active', active);
 		this.ribbonEl.setAttribute('aria-pressed', String(active));
+		// 激活时换字形：双栏 columns-2 / 三栏 columns-3，颜色不能是唯一通道
+		const icon = active ? (mode === 'triple' ? 'columns-3' : 'columns-2') : 'columns';
+		setIcon(this.ribbonEl, icon);
 		const modeLabel = mode === 'triple' ? t('menuTripleMode') : t('menuDualMode');
 		this.ribbonEl.setAttribute(
 			'aria-label',
 			active ? `${t('ribbonTooltip')} (${modeLabel})` : t('ribbonTooltip')
 		);
+		// 设置页开着时同步刷新「当前状态」行
+		if (this.settingTab?.containerEl?.isConnected) {
+			this.settingTab.update();
+		}
+		this.updateEmptyWorkspaceHint();
 	}
 
 	/**
