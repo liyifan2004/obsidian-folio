@@ -62,10 +62,10 @@ All commands can be found in Command Palette (Ctrl/Cmd + P):
 | Toggle Dual Pane Mode | Enable/disable dual pane view |
 | Toggle Triple Pane Mode | Enable/disable triple pane view |
 | Stop Synchronized Reading | Close all follower panes |
-| Page Up (Both Panes) | Scroll up by one page |
-| Page Down (Both Panes) | Scroll down by one page |
-| Double Page Up | Scroll up by two pages |
-| Double Page Down | Scroll down by two pages |
+| Page up | Scroll up by one page |
+| Page down | Scroll down by one page |
+| Double page up | Scroll up by two pages |
+| Double page down | Scroll down by two pages |
 
 ### Recommended Hotkeys
 - **Dual Pane Mode**: `Ctrl/Cmd + Shift + D`

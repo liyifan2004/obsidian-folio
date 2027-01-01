@@ -62,8 +62,8 @@ Toutes les commandes se trouvent dans la Palette de commandes (Ctrl/Cmd + P) :
 | Activer/Désactiver mode 2 volets | Activer/désactiver la vue double volet |
 | Activer/Désactiver mode 3 volets | Activer/désactiver la vue triple volet |
 | Arrêter la lecture synchronisée | Fermer tous les volets suiveurs |
-| Page précédente (les deux volets) | Défiler vers le haut d'une page |
-| Page suivante (les deux volets) | Défiler vers le bas d'une page |
+| Page précédente | Défiler vers le haut d'une page |
+| Page suivante | Défiler vers le bas d'une page |
 | Page précédente x2 | Défiler vers le haut de deux pages |
 | Page suivante x2 | Défiler vers le bas de deux pages |
 

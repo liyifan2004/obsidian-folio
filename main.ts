@@ -1,7 +1,9 @@
 import {
 	Plugin,
 	Menu,
-	Notice
+	Notice,
+	MarkdownView,
+	setIcon
 } from 'obsidian';
 import { DualPaneFollowMode, ViewMode } from './src/followMode';
 import { DualPanePluginSettings, DEFAULT_SETTINGS, t, resolveLanguage, setLanguage } from './src/types';
@@ -21,6 +23,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 	settings: DualPanePluginSettings;
 	followMode: DualPaneFollowMode;
 	private ribbonEl: HTMLElement | null = null;
+	private settingTab: DualPaneSettingTab | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -49,48 +52,65 @@ export default class DualPaneSyncPlugin extends Plugin {
 			callback: () => this.toggleMode('triple')
 		});
 
-		// 停止同步命令
+		// 停止同步命令：只在同步阅读进行中出现在命令面板里，热键误触时静默返回
 		this.addCommand({
 			id: 'stop-follow-mode',
 			name: t('cmdStop'),
-			callback: () => {
-				if (this.followMode.isFollowing()) {
-					this.followMode.stopFollowMode();
-				} else {
-					new Notice(t('noticeNotActive'));
-				}
+			checkCallback: (checking: boolean) => {
+				if (!this.followMode.isFollowing()) return false;
+				if (!checking) this.followMode.stopFollowMode();
+				return true;
 			}
 		});
 
-		// 翻页命令
+		// 翻页命令：没有 markdown 视图时不出现在命令面板里，热键误触时静默返回
+		const hasMarkdownView = (): boolean =>
+			this.app.workspace.getActiveViewOfType(MarkdownView) !== null;
+
 		this.addCommand({
 			id: 'page-up',
 			name: t('cmdPageUp'),
-			callback: () => this.followMode.pageScroll('up')
+			checkCallback: (checking: boolean) => {
+				if (!hasMarkdownView()) return false;
+				if (!checking) this.followMode.pageScroll('up');
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'page-down',
 			name: t('cmdPageDown'),
-			callback: () => this.followMode.pageScroll('down')
+			checkCallback: (checking: boolean) => {
+				if (!hasMarkdownView()) return false;
+				if (!checking) this.followMode.pageScroll('down');
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'double-page-up',
 			name: t('cmdDoublePageUp'),
-		callback: () => {
-			this.followMode.pageScroll('up');
-			window.setTimeout(() => this.followMode.pageScroll('up'), 50);
-		}
+			checkCallback: (checking: boolean) => {
+				if (!hasMarkdownView()) return false;
+				if (!checking) {
+					this.followMode.pageScroll('up');
+					window.setTimeout(() => this.followMode.pageScroll('up'), 50);
+				}
+				return true;
+			}
 		});
 
 		this.addCommand({
 			id: 'double-page-down',
 			name: t('cmdDoublePageDown'),
-		callback: () => {
-			this.followMode.pageScroll('down');
-			window.setTimeout(() => this.followMode.pageScroll('down'), 50);
-		}
+			checkCallback: (checking: boolean) => {
+				if (!hasMarkdownView()) return false;
+				if (!checking) {
+					this.followMode.pageScroll('down');
+					window.setTimeout(() => this.followMode.pageScroll('down'), 50);
+				}
+				return true;
+			}
 		});
 
 		// ========== 工具栏图标 ==========
@@ -101,7 +121,15 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.updateActiveState(this.followMode.isFollowing(), this.followMode.getCurrentMode());
 
 		// ========== 设置标签页 ==========
-		this.addSettingTab(new DualPaneSettingTab(this.app, this));
+		this.settingTab = new DualPaneSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
+
+		// 首次启用时给一次上手提示（只弹一次，标记落在 settings 内随声明式设置一并持久化）
+		if (!this.settings.seenIntro) {
+			this.settings.seenIntro = true;
+			void this.saveSettings();
+			new Notice(t('noticeIntro'), 8000);
+		}
 	}
 
 	onunload() {
@@ -109,6 +137,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (this.followMode) {
 			this.followMode.destroy();
 		}
+		this.settingTab = null;
 	}
 
 	/**
@@ -122,11 +151,18 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (!this.ribbonEl) return;
 		this.ribbonEl.toggleClass('multifolio-ribbon-active', active);
 		this.ribbonEl.setAttribute('aria-pressed', String(active));
+		// 激活时换字形：双栏 columns-2 / 三栏 columns-3，颜色不能是唯一通道
+		const icon = active ? (mode === 'triple' ? 'columns-3' : 'columns-2') : 'columns';
+		setIcon(this.ribbonEl, icon);
 		const modeLabel = mode === 'triple' ? t('menuTripleMode') : t('menuDualMode');
 		this.ribbonEl.setAttribute(
 			'aria-label',
 			active ? `${t('ribbonTooltip')} (${modeLabel})` : t('ribbonTooltip')
 		);
+		// 设置页开着时同步刷新「当前状态」行
+		if (this.settingTab?.containerEl?.isConnected) {
+			this.settingTab.update();
+		}
 	}
 
 	/**

@@ -192,3 +192,44 @@ describe("语言切换后的刷新", () => {
 		expect(updateCalls).toBe(1);
 	});
 });
+
+describe("只读状态与上手入口", () => {
+	type Group = { heading?: string; items?: Array<{ name?: string; desc?: string }> };
+
+	function firstGroupWithFollow(followMode: unknown): Group {
+		const plugin = makePlugin() as unknown as Record<string, unknown>;
+		plugin.followMode = followMode;
+		const defs = makeTab(plugin as unknown as CountingPlugin)
+			.getSettingDefinitions() as unknown as Group[];
+		return defs[0] ?? {};
+	}
+
+	it("第一个分区不加标题，含当前状态与怎么开始", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow(undefined);
+		expect(group.heading ?? "").toBe("");
+		const names = (group.items ?? []).map((i) => i.name);
+		expect(names).toEqual(["Current status", "How to start"]);
+	});
+
+	it("未激活时状态显示 Not active", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow({
+			isFollowing: () => false,
+			getCurrentMode: () => "dual",
+			getBoundFileName: () => null,
+		});
+		expect(group.items?.[0]?.desc).toBe("Not active");
+	});
+
+	it("三栏激活时状态显示模式与绑定文件名", () => {
+		setLanguage("en");
+		const group = firstGroupWithFollow({
+			isFollowing: () => true,
+			getCurrentMode: () => "triple",
+			getBoundFileName: () => "note-long",
+		});
+		expect(group.items?.[0]?.desc).toBe("Triple pane · note-long");
+		setLanguage("en");
+	});
+});

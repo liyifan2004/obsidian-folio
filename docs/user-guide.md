@@ -22,8 +22,16 @@
 
 - Real-time bidirectional scroll sync
 - Supports Edit, Preview, and Source modes
-- Adjustable overlap between panes (0–10 lines)
+- Adjustable overlap between panes (0–10 lines, estimated from the note line height)
 - Seamless mode switching
+
+## Visual Indicators
+
+- **Role badges** — every pane shows a role badge (main / left / right) in the view header and a matching badge on its tab, so same-named tabs are easy to tell apart
+- **Follow badge** — follower panes show a link icon with "Following main pane" in the view header
+- **Active pane** — the focused pane's title and role badge use normal text color; other panes stay muted
+- **Document edges** — when a follower has no content before or after the main pane, it shows "Start of document" / "End of document" instead of repeating the main pane's text
+- **Status bar clearance** — the right follower reserves bottom space so its last line is not covered by the status bar
 
 ## Easy Controls
 
@@ -66,17 +74,23 @@ All commands can be found in the Command Palette (Ctrl/Cmd + P):
 
 ## Settings
 
+The first section shows the current status (not active / dual pane / triple pane, with the bound file name) and how to start.
+
 ### Content overlap
 
-Adjust the number of overlapping lines between panes (0–10 lines):
+Adjust the number of overlapping lines between panes (0–10 lines, estimated from the note line height):
 
 - **0**: No overlap, clean page breaks
 - **2–3**: Recommended for smooth reading
 - **5–10**: More context continuity
 
-### Language
+### Appearance
 
 Interface language is automatically detected from Obsidian settings (English, 简体中文 / 繁體中文, 日本語, 한국어, Français, Deutsch, Español, العربية).
+
+### Hotkeys
+
+Each command row is a button: click it to open Obsidian settings → hotkeys with that command filtered.
 
 ![Folio settings page](../assets/settings.png)
 

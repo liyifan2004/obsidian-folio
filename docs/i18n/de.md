@@ -62,8 +62,8 @@ Alle Befehle finden Sie in der Befehlspalette (Strg/Cmd + P):
 | 2-Fenster-Modus umschalten | 2-Fenster-Ansicht aktivieren/deaktivieren |
 | 3-Fenster-Modus umschalten | 3-Fenster-Ansicht aktivieren/deaktivieren |
 | Synchronisiertes Lesen stoppen | Alle Folgerfenster schließen |
-| Seite nach oben (beide Fenster) | Um eine Seite nach oben scrollen |
-| Seite nach unten (beide Fenster) | Um eine Seite nach unten scrollen |
+| Seite nach oben | Um eine Seite nach oben scrollen |
+| Seite nach unten | Um eine Seite nach unten scrollen |
 | Zwei Seiten nach oben | Um zwei Seiten nach oben scrollen |
 | Zwei Seiten nach unten | Um zwei Seiten nach unten scrollen |
 

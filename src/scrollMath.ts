@@ -95,3 +95,32 @@ export function pageScrollTarget(
 	const delta = direction === 'down' ? clientHeight : -clientHeight;
 	return clampScroll(currentScroll + delta, maxScroll);
 }
+
+/**
+ * 左侧跟随窗格是否已顶到文档开头（没有可显示的前文，会与主窗格重复）。
+ *
+ * `leftScrollFromMain` 的未钳制结果 = mainScroll - leftClientHeight + overlapOffset。
+ * 结果小于 0 说明左窗格被钳制到 0，此时左窗格正文与主窗格开头重叠。
+ */
+export function isAtDocumentStart(
+	targetMainScroll: number,
+	leftClientHeight: number,
+	overlapOffset: number
+): boolean {
+	return targetMainScroll - leftClientHeight + overlapOffset < 0;
+}
+
+/**
+ * 右侧跟随窗格是否已顶到文档结尾（主窗格已滚到底，右侧没有后文）。
+ *
+ * 主窗格到达最大滚动位置后，右窗格的下一屏目标会被钳制到末尾，
+ * 与主窗格末屏重复；此时右窗格显示「已在结尾」占位。
+ */
+export function isAtDocumentEnd(
+	targetMainScroll: number,
+	mainMaxScroll: number,
+	rawRightScroll: number,
+	rightMaxScroll: number
+): boolean {
+	return targetMainScroll >= mainMaxScroll - 0.5 && rawRightScroll >= rightMaxScroll - 0.5;
+}

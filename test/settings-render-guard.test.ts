@@ -73,6 +73,14 @@ class FakeEl {
 		/* noop */
 	}
 
+	addEventListener(_type: string, _listener: unknown): void {
+		/* noop */
+	}
+
+	removeEventListener(_type: string, _listener: unknown): void {
+		/* noop */
+	}
+
 	/**
 	 * 清空自身与全部后代，并把后代标记为「已脱离 DOM」。
 	 *

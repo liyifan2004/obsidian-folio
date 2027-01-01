@@ -62,8 +62,8 @@ Todos los comandos se pueden encontrar en la Paleta de comandos (Ctrl/Cmd + P):
 | Alternar modo 2 paneles | Habilitar/deshabilitar vista de dos paneles |
 | Alternar modo 3 paneles | Habilitar/deshabilitar vista de tres paneles |
 | Detener lectura sincronizada | Cerrar todos los paneles seguidores |
-| Página anterior (ambos paneles) | Desplazar hacia arriba una página |
-| Página siguiente (ambos paneles) | Desplazar hacia abajo una página |
+| Página anterior | Desplazar hacia arriba una página |
+| Página siguiente | Desplazar hacia abajo una página |
 | Dos páginas arriba | Desplazar hacia arriba dos páginas |
 | Dos páginas abajo | Desplazar hacia abajo dos páginas |
 

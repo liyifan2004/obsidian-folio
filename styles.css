@@ -1,36 +1,64 @@
 /* MultiFolio 样式
- * 只包含设置页与跟随窗口标记。
+ * 设置页与跟随面板的视觉标记。
  * 阅读/编辑面板使用 Obsidian 原生视图，不注入额外样式。
  */
 
 /* ==================== 设置页 ==================== */
 
 /* 自定义区块（命令列表 / 功能说明 / 支持链接）
- * 这些区块的内容比默认控件宽，需要独占整行：
- * Obsidian 的 .setting-item 是两列网格（信息 | 控件），
- * 这里让控件列占满整行。
+ * 让控件列独占整行并纵向排列：说明段落、命令行、功能卡按同一条阅读线自上而下。
  */
 .multifolio-section {
 	display: block;
 }
 
 .multifolio-section .setting-item-control {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
 	justify-content: flex-start;
+	gap: var(--size-4-2);
+	width: 100%;
+	text-align: start;
+}
+
+.multifolio-section-desc {
+	color: var(--text-muted);
+	margin: 0;
+	text-align: start;
+}
+
+/* 命令列表：可点按钮行，点击跳到 Obsidian 快捷键设置并定位命令 */
+.multifolio-commands {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
 	width: 100%;
 }
 
-/* 自定义块里的说明段落 */
-.multifolio-section-desc {
-	color: var(--text-muted);
-	margin: 0 0 var(--size-4-2);
-}
-
-/* 命令列表 */
 .multifolio-command {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
-	padding: var(--size-4-1) 0;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 var(--size-4-2);
+	border: none;
+	border-radius: var(--radius-s);
+	background: transparent;
+	color: var(--text-normal);
+	font-size: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.multifolio-command:hover {
+	background: var(--background-modifier-hover);
+}
+
+.multifolio-command:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
 .multifolio-command-icon {
@@ -38,9 +66,31 @@
 	color: var(--text-muted);
 }
 
-/* 功能说明 */
+.multifolio-command-name {
+	flex: 1 1 auto;
+}
+
+.multifolio-command-hint {
+	display: inline-flex;
+	color: var(--text-faint);
+}
+
+/* 功能说明：三块等宽子卡，间距固定 */
+.multifolio-features {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: var(--size-4-4);
+	width: 100%;
+}
+
 .multifolio-feature {
-	margin-bottom: var(--size-4-3);
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+	padding: var(--size-4-3);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	text-align: start;
 }
 
 .multifolio-feature-title {
@@ -48,6 +98,7 @@
 	align-items: center;
 	gap: var(--size-4-2);
 	font-weight: var(--font-semibold);
+	text-align: start;
 }
 
 .multifolio-feature-icon {
@@ -57,9 +108,10 @@
 
 .multifolio-feature-desc {
 	color: var(--text-muted);
+	text-align: start;
 }
 
-/* 支持链接 */
+/* 支持链接：带外链图标的次要按钮 */
 .multifolio-links {
 	display: flex;
 	flex-wrap: wrap;
@@ -70,8 +122,25 @@
 .multifolio-link {
 	display: inline-flex;
 	align-items: center;
+	gap: var(--size-4-2);
 	min-height: 44px;
-	padding: 0 var(--size-4-2);
+	padding: 0 var(--size-4-3);
+	border-radius: var(--radius-s);
+	color: var(--text-accent);
+	text-decoration: none;
+}
+
+.multifolio-link:hover {
+	background: var(--background-modifier-hover);
+}
+
+.multifolio-link:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.multifolio-link-icon {
+	display: inline-flex;
 }
 
 /* ==================== 激活态 ==================== */
@@ -80,9 +149,118 @@
 	color: var(--text-accent);
 }
 
-/* ==================== 窗格角色标记 ==================== */
+/* ==================== 窗格角色与跟随标记 ==================== */
 
-.multifolio-pane-role {
+.multifolio-pane-meta {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: var(--size-4-1);
+}
+
+.multifolio-pane-role,
+.multifolio-follow-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-1);
+	padding: 0 var(--size-4-1);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-border);
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.multifolio-pane-role-icon,
+.multifolio-follow-badge-icon {
+	display: inline-flex;
+}
+
+.multifolio-follow-badge {
+	background: transparent;
+}
+
+.workspace-leaf[data-follow-mode] .view-header-title {
+	color: var(--text-muted);
+}
+
+.workspace-leaf[data-follow-mode].multifolio-pane-active .view-header-title {
+	color: var(--text-normal);
+}
+
+.workspace-leaf[data-follow-mode].multifolio-pane-active .multifolio-pane-role {
+	color: var(--text-normal);
+}
+
+/* 标签页角色徽标 */
+.multifolio-tab-role {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	margin-inline-end: var(--size-4-1);
+	padding: 0 var(--size-4-1);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.workspace-tab-header.multifolio-tab-marked .workspace-tab-header-inner-title {
+	color: var(--text-muted);
+}
+
+.workspace-tab-header.multifolio-tab-marked.mod-active .workspace-tab-header-inner-title {
+	color: var(--text-normal);
+}
+
+.workspace-tab-header.multifolio-tab-marked.mod-active .multifolio-tab-role {
+	color: var(--text-normal);
+}
+
+/* 跟随窗格分隔线：使用边框变量，主题自动跟随 */
+.workspace-split[data-multifolio-split] > .workspace-leaf-resize-handle {
+	border-color: var(--background-modifier-border);
+}
+
+/* ==================== 跟随窗格边界占位 ==================== */
+
+.multifolio-edge-host {
+	position: relative;
+}
+
+.multifolio-edge-placeholder {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-2);
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+	pointer-events: none;
+}
+
+.multifolio-edge-placeholder.is-visible {
+	display: flex;
+}
+
+.multifolio-edge-icon {
+	display: inline-flex;
+}
+
+.multifolio-edge-at-start .markdown-preview-view,
+.multifolio-edge-at-end .markdown-preview-view,
+.multifolio-edge-at-start .cm-scroller,
+.multifolio-edge-at-end .cm-scroller {
+	visibility: hidden;
+}
+
+/* 右侧跟随栏底部为宿主状态栏留出空间，末行不再被遮挡 */
+.workspace-leaf[data-follow-mode="right"] .markdown-preview-view,
+.workspace-leaf[data-follow-mode="right"] .cm-scroller {
+	padding-bottom: var(--size-4-8);
 }

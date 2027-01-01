@@ -16,6 +16,7 @@ import {
 } from './types';
 
 interface CommandInfo {
+	id: string;
 	name: string;
 	icon: string;
 }
@@ -56,6 +57,22 @@ export class DualPaneSettingTab extends PluginSettingTab {
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
+				// **第一个分区不加标题**：状态与上手入口是持续信息，不是设置项。
+				type: 'group',
+				items: [
+					{
+						name: t('settingStatus'),
+						desc: this.statusDescription(),
+						searchable: false,
+					},
+					{
+						name: t('settingHowToStart'),
+						desc: t('settingHowToStartDesc'),
+						searchable: false,
+					},
+				],
+			},
+			{
 				type: 'group',
 				// **分组标题不能含插件名。**
 				// 官方规则 `settings-tab/no-problematic-settings-headings` 禁止
@@ -63,8 +80,6 @@ export class DualPaneSettingTab extends PluginSettingTab {
 				// 同 fleet 的 obsidian-media-speed-enhancer 1.0.42 就是因为
 				// 「设置标题重复插件名」被商店审查打回、插件从目录列表下架。
 				//
-				// 这里原先用的是 `t('ribbonTooltip')`（"MultiFolio: 多栏工作区"）——
-				// 那是 Ribbon 图标的 tooltip，**含插件名**，用在设置分组标题上是错的。
 				// 官方 eslint 规则只检查**字面量**参数，查不出 `t('...')` 这种
 				// 间接引用，所以 lint 全绿也不代表没问题。
 				heading: t('settingsGeneral'),
@@ -80,6 +95,12 @@ export class DualPaneSettingTab extends PluginSettingTab {
 							step: OVERLAP_LINES_LIMITS.step,
 						},
 					},
+				],
+			},
+			{
+				type: 'group',
+				heading: t('settingsAppearance'),
+				items: [
 					{
 						name: t('settingLanguage'),
 						desc: t('settingLanguageDesc'),
@@ -96,7 +117,7 @@ export class DualPaneSettingTab extends PluginSettingTab {
 				heading: t('settingHotkeys'),
 				items: [
 					{
-						name: t('settingHotkeysDesc'),
+						name: t('settingHotkeys'),
 						desc: t('settingHotkeysDesc'),
 						searchable: false,
 						render: (setting: Setting) => {
@@ -146,6 +167,15 @@ export class DualPaneSettingTab extends PluginSettingTab {
 		];
 	}
 
+	/** 当前跟随状态的只读说明（第一分区）。 */
+	private statusDescription(): string {
+		const follow = this.plugin.followMode;
+		if (!follow || !follow.isFollowing()) return t('statusInactive');
+		const modeText = follow.getCurrentMode() === 'triple' ? t('statusTriple') : t('statusDual');
+		const fileName = follow.getBoundFileName();
+		return fileName ? `${modeText} · ${fileName}` : modeText;
+	}
+
 	/** Storage binding for declarative controls: read from `plugin.settings`. */
 	override getControlValue(key: string): unknown {
 		return (this.plugin.settings as unknown as Record<string, unknown>)[key];
@@ -182,29 +212,65 @@ export class DualPaneSettingTab extends PluginSettingTab {
 	// ---------- shared custom sections ----------
 
 	/**
-	 * The command list (read-only reference for the hotkeys section).
-	 *
-	 * Renders into `setting.controlEl` with the row collapsed to a single
-	 * column, so the list spans the full width of the settings pane.
+	 * The command list: each row is a real button that jumps to Obsidian
+	 * settings → hotkeys with that command filtered (via the settings window's
+	 * `openTabById('hotkeys').setQuery(commandId)`). Rows are rendered into
+	 * `setting.controlEl`, collapsed to a single column by `.multifolio-section`.
 	 */
 	private renderCommands(setting: Setting): void {
 		const commands: CommandInfo[] = [
-			{ name: t('cmdToggle'), icon: 'columns' },
-			{ name: t('cmdToggleTriple'), icon: 'layout-grid' },
-			{ name: t('cmdStop'), icon: 'square' },
-			{ name: t('cmdPageUp'), icon: 'arrow-up' },
-			{ name: t('cmdPageDown'), icon: 'arrow-down' },
-			{ name: t('cmdDoublePageUp'), icon: 'chevrons-up' },
-			{ name: t('cmdDoublePageDown'), icon: 'chevrons-down' }
+			{ id: 'toggle-dual-pane', name: t('cmdToggle'), icon: 'columns' },
+			{ id: 'toggle-triple-pane', name: t('cmdToggleTriple'), icon: 'layout-grid' },
+			{ id: 'stop-follow-mode', name: t('cmdStop'), icon: 'square' },
+			{ id: 'page-up', name: t('cmdPageUp'), icon: 'arrow-up' },
+			{ id: 'page-down', name: t('cmdPageDown'), icon: 'arrow-down' },
+			{ id: 'double-page-up', name: t('cmdDoublePageUp'), icon: 'chevrons-up' },
+			{ id: 'double-page-down', name: t('cmdDoublePageDown'), icon: 'chevrons-down' }
 		];
 
 		setting.setClass('multifolio-section');
 		const commandsContainer = setting.controlEl.createDiv('multifolio-commands');
 		for (const cmd of commands) {
-			const cmdEl = commandsContainer.createDiv('multifolio-command');
-			const iconEl = cmdEl.createSpan('multifolio-command-icon');
+			const commandId = `multifolio:${cmd.id}`;
+			const button = commandsContainer.createEl('button', {
+				cls: 'multifolio-command',
+				attr: {
+					type: 'button',
+					'aria-label': `${cmd.name} · ${t('settingHotkeys')}`,
+					'data-command-id': commandId,
+				},
+			});
+			const iconEl = button.createSpan('multifolio-command-icon');
 			setIcon(iconEl, cmd.icon);
-			cmdEl.createSpan({ cls: 'multifolio-command-name', text: cmd.name });
+			button.createSpan({ cls: 'multifolio-command-name', text: cmd.name });
+			const hintEl = button.createSpan('multifolio-command-hint');
+			setIcon(hintEl, 'chevron-right');
+			button.addEventListener('click', () => this.openHotkeySettings(commandId));
+		}
+	}
+
+	/**
+	 * Jump to Obsidian's hotkeys settings tab and filter for one command.
+	 *
+	 * `app.setting` is the settings window's runtime API (not in the public
+	 * typings): `open()` opens the window and `openTabById('hotkeys')`
+	 * returns the tab whose `setQuery(commandId)` fills the filter input.
+	 * Every step is guarded so a host change only degrades to opening the
+	 * settings window instead of throwing.
+	 */
+	private openHotkeySettings(commandId: string): void {
+		const setting = (this.app as unknown as {
+			setting?: {
+				open?: () => void;
+				openTabById?: (id: string) => unknown;
+			};
+		}).setting;
+		if (!setting) return;
+		setting.open?.();
+		const tab = setting.openTabById?.('hotkeys');
+		const setQuery = (tab as { setQuery?: (query: string) => void } | null | undefined)?.setQuery;
+		if (typeof setQuery === 'function') {
+			setQuery.call(tab, commandId);
 		}
 	}
 
@@ -229,8 +295,9 @@ export class DualPaneSettingTab extends PluginSettingTab {
 		];
 
 		setting.setClass('multifolio-section');
+		const featuresContainer = setting.controlEl.createDiv('multifolio-features');
 		for (const feature of features) {
-			const itemEl = setting.controlEl.createDiv('multifolio-feature');
+			const itemEl = featuresContainer.createDiv('multifolio-feature');
 			const titleEl = itemEl.createDiv('multifolio-feature-title');
 			const iconEl = titleEl.createSpan('multifolio-feature-icon');
 			setIcon(iconEl, feature.icon);
@@ -243,17 +310,19 @@ export class DualPaneSettingTab extends PluginSettingTab {
 	private renderLinks(setting: Setting): void {
 		setting.setClass('multifolio-section');
 		const linksContainer = setting.controlEl.createDiv('multifolio-links');
-		linksContainer.createEl('a', {
-			href: 'https://github.com/liyifan2004/obsidian-folio',
-			cls: 'multifolio-link',
-			text: t('docs'),
-			attr: { target: '_blank', rel: 'noopener' }
-		});
-		linksContainer.createEl('a', {
-			href: 'https://github.com/liyifan2004/obsidian-folio/issues',
-			cls: 'multifolio-link',
-			text: t('feedback'),
-			attr: { target: '_blank', rel: 'noopener' }
-		});
+		const links: Array<{ href: string; label: string }> = [
+			{ href: 'https://github.com/liyifan2004/obsidian-folio', label: t('docs') },
+			{ href: 'https://github.com/liyifan2004/obsidian-folio/issues', label: t('feedback') },
+		];
+		for (const link of links) {
+			const linkEl = linksContainer.createEl('a', {
+				href: link.href,
+				cls: 'multifolio-link',
+				text: link.label,
+				attr: { target: '_blank', rel: 'noopener' }
+			});
+			const iconEl = linkEl.createSpan('multifolio-link-icon');
+			setIcon(iconEl, 'external-link');
+		}
 	}
 }
