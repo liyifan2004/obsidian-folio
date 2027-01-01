@@ -124,3 +124,28 @@ export function isAtDocumentEnd(
 ): boolean {
 	return targetMainScroll >= mainMaxScroll - 0.5 && rawRightScroll >= rightMaxScroll - 0.5;
 }
+
+
+/**
+ * 把滚动目标吸附到最近的行/块边界，避免窗格顶部切出半截文字。
+ *
+ * 没有边界落在 `maxShift` 范围内时保持原值（目标落在空白间距里，不会裁字）。
+ */
+export function nearestBoundary(
+	target: number,
+	boundaries: number[],
+	maxShift: number
+): number {
+	let best = target;
+	let bestDistance = Infinity;
+	for (const boundary of boundaries) {
+		if (!Number.isFinite(boundary) || boundary < 0) continue;
+		const distance = Math.abs(boundary - target);
+		if (distance > maxShift) continue;
+		if (distance < bestDistance || (distance === bestDistance && boundary < best)) {
+			best = boundary;
+			bestDistance = distance;
+		}
+	}
+	return best;
+}

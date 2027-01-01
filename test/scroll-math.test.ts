@@ -4,6 +4,7 @@ import {
 	isAtDocumentEnd,
 	isAtDocumentStart,
 	leftScrollFromMain,
+	nearestBoundary,
 	mainScrollFromLeft,
 	mainScrollFromRight,
 	pageScrollTarget,
@@ -184,5 +185,24 @@ describe("边界占位判定", () => {
 	it("文档不足一屏时左右都进入边界占位", () => {
 		expect(isAtDocumentStart(0, CLIENT, OVERLAP)).toBe(true);
 		expect(isAtDocumentEnd(0, 0, CLIENT - OVERLAP, 0)).toBe(true);
+	});
+});
+
+describe("nearestBoundary（行边界吸附）", () => {
+	it("吸附到最近的行边界", () => {
+		expect(nearestBoundary(104, [90, 112.5, 135], 36)).toBe(112.5);
+		expect(nearestBoundary(98, [90, 112.5, 135], 36)).toBe(90);
+	});
+
+	it("超出吸附范围时保持原值（目标在空白间距里）", () => {
+		expect(nearestBoundary(200, [90, 112.5], 36)).toBe(200);
+	});
+
+	it("忽略负数与非有限边界", () => {
+		expect(nearestBoundary(10, [-5, NaN, Infinity, 12], 36)).toBe(12);
+	});
+
+	it("等距时取较小边界", () => {
+		expect(nearestBoundary(10, [6, 14], 36)).toBe(6);
 	});
 });

@@ -112,7 +112,10 @@
 
 .multifolio-feature-desc {
 	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: var(--line-height-tight);
 	text-align: start;
+	text-wrap: balance;
 }
 
 /* 支持链接：带外链图标的次要按钮 */

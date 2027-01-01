@@ -16,6 +16,7 @@ import {
 	leftScrollFromMain,
 	mainScrollFromLeft,
 	mainScrollFromRight,
+	nearestBoundary,
 	pageScrollTarget,
 	rightScrollFromMain
 } from './scrollMath';
@@ -280,11 +281,11 @@ export class DualPaneFollowMode {
 		if (!this.isActive) return;
 		
 		// 先让主窗口同步到其他窗口
-		this.doSync('main');
+		this.doSync('main', true);
 		
 		// 对于长文档，可能需要多次同步才能稳定
-		window.setTimeout(() => this.doSync('main'), 100);
-		window.setTimeout(() => this.doSync('main'), 300);
+		window.setTimeout(() => this.doSync('main', true), 100);
+		window.setTimeout(() => this.doSync('main', true), 300);
 	}
 
 	/**
@@ -414,6 +415,7 @@ export class DualPaneFollowMode {
 	 */
 	private attachScrollListener(container: HTMLElement, source: 'main' | 'left' | 'right'): (() => void) | null {
 		let rafId: number | null = null;
+		let settleTimer: number | null = null;
 		// 使用容器所在窗口调度帧：popout 窗口的 rAF 不会被主窗口的后台节流拖住（B10）
 		const win = container.ownerDocument.defaultView ?? window;
 
@@ -424,9 +426,16 @@ export class DualPaneFollowMode {
 			rafId = win.requestAnimationFrame(() => {
 				rafId = null;
 				if (this.isActive && !this.isResizing) {
-					this.doSync(source);
+					// 连续滚动期间保持逐像素跟手；滚动停止后再吸附到行边界（B3）
+					this.doSync(source, false);
 				}
 			});
+
+			if (settleTimer !== null) win.clearTimeout(settleTimer);
+			settleTimer = win.setTimeout(() => {
+				settleTimer = null;
+				if (this.isActive && !this.isResizing) this.doSync(source, true);
+			}, 160);
 		};
 
 		const controller = new AbortController();
@@ -435,6 +444,7 @@ export class DualPaneFollowMode {
 		return () => {
 			controller.abort();
 			if (rafId) win.cancelAnimationFrame(rafId);
+			if (settleTimer !== null) win.clearTimeout(settleTimer);
 		};
 	}
 
@@ -705,7 +715,7 @@ export class DualPaneFollowMode {
 	 * 全部换算走 src/scrollMath.ts 的像素几何，正向与反向严格互逆。
 	 * 旧实现用「±0.5 比例」反推主窗格位置，长文档上误差可达数万像素（O-008）。
 	 */
-	private doSync(source: 'main' | 'left' | 'right'): void {
+	private doSync(source: 'main' | 'left' | 'right', snapFollow: boolean = true): void {
 		if (!this.isActive || !this.mainLeaf || this.isResizing) return;
 
 		try {
@@ -774,6 +784,16 @@ export class DualPaneFollowMode {
 					overlapOffset,
 					leftContainer.scrollHeight - leftContainer.clientHeight
 				);
+			}
+
+			// 跟随窗格滚动目标吸附到行边界，避免窗格顶部切出半截首行（B3）
+			if (snapFollow) {
+				if (rightContainer && targetRightScroll !== null) {
+					targetRightScroll = this.snapFollowScrollToLine(rightContainer, targetRightScroll);
+				}
+				if (leftContainer && targetLeftScroll !== null) {
+					targetLeftScroll = this.snapFollowScrollToLine(leftContainer, targetLeftScroll);
+				}
 			}
 
 			// 边界占位：跟随栏已到文档头/尾时隐藏与主栏重复的正文并显示提示
@@ -871,20 +891,73 @@ export class DualPaneFollowMode {
 		try {
 			const sampleEl = container.querySelector('p, .cm-line, .markdown-preview-sizer > div');
 			if (sampleEl?.instanceOf(HTMLElement)) {
-				const computedStyle = window.getComputedStyle(sampleEl);
+				const win = container.ownerDocument.defaultView ?? window;
+				const computedStyle = win.getComputedStyle(sampleEl);
 				const lineHeight = parseFloat(computedStyle.lineHeight);
 				if (!isNaN(lineHeight) && lineHeight > 0 && lineHeight < 200) {
 					return lineHeight;
 				}
 				const fontSize = parseFloat(computedStyle.fontSize);
 				if (!isNaN(fontSize) && fontSize > 0) {
-					return fontSize * 1.6;
+					return fontSize * 1.5;
 				}
 			}
 		} catch {
 			// 取样式失败时回退到默认行高
 		}
 		return 28;
+	}
+
+	/**
+	 * 把跟随窗格的目标滚动位置吸附到最近的行/块边界。
+	 *
+	 * 预览视图按段落/列表项的行高拆出行顶边界；源码视图按 `.cm-line` 顶部对齐。
+	 * 吸附范围 ±36px（约 1.5 行），落在空白间距时不移动。
+	 */
+	private snapFollowScrollToLine(container: HTMLElement, target: number): number {
+		const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+		if (target <= 0 || target >= maxScroll) return clampScroll(target, maxScroll);
+		try {
+			const win = container.ownerDocument.defaultView ?? window;
+			const containerRect = container.getBoundingClientRect();
+			const toContentY = (viewportY: number): number =>
+				viewportY - containerRect.top + container.scrollTop;
+			const boundaries: number[] = [];
+			const lineElements = container.querySelectorAll<HTMLElement>('.cm-line');
+			if (lineElements.length > 0) {
+				lineElements.forEach((line) => {
+					const rect = line.getBoundingClientRect();
+					if (rect.height > 0) boundaries.push(toContentY(rect.top));
+				});
+			} else {
+				const blocks = container.querySelectorAll<HTMLElement>(
+					'.markdown-preview-sizer p, .markdown-preview-sizer li, ' +
+					'.markdown-preview-sizer h1, .markdown-preview-sizer h2, ' +
+					'.markdown-preview-sizer h3, .markdown-preview-sizer h4, ' +
+					'.markdown-preview-sizer h5, .markdown-preview-sizer h6, ' +
+					'.markdown-preview-sizer blockquote'
+				);
+				blocks.forEach((block) => {
+					const rect = block.getBoundingClientRect();
+					if (rect.height <= 0) return;
+					const top = toContentY(rect.top);
+					const bottom = toContentY(rect.bottom);
+					if (bottom < target - 80 || top > target + 80) return;
+					const style = win.getComputedStyle(block);
+					let lineHeight = parseFloat(style.lineHeight);
+					if (!Number.isFinite(lineHeight) || lineHeight <= 0) {
+						const fontSize = parseFloat(style.fontSize);
+						lineHeight = Number.isFinite(fontSize) && fontSize > 0 ? fontSize * 1.5 : 24;
+					}
+					const lines = Math.max(1, Math.round(rect.height / lineHeight));
+					for (let i = 0; i < lines; i += 1) boundaries.push(top + i * lineHeight);
+					boundaries.push(bottom);
+				});
+			}
+			return clampScroll(nearestBoundary(target, boundaries, 36), maxScroll);
+		} catch {
+			return clampScroll(target, maxScroll);
+		}
 	}
 
 	/**
@@ -1058,7 +1131,8 @@ export class DualPaneFollowMode {
 				attr: { 'aria-label': followText, title: followText, 'data-follow-side': role },
 			});
 			const followIconEl = followBadge.createSpan('multifolio-follow-badge-icon');
-			setIcon(followIconEl, 'link');
+			// 左右跟随窗格用不同方向图标：窄窗格只留图标时也能区分左/右跟随
+			setIcon(followIconEl, PANE_ROLE_ICONS[role]);
 			followBadge.createSpan({ cls: 'multifolio-follow-badge-text', text: followText });
 		}
 		const actionsEl = headerEl.querySelector('.view-actions');

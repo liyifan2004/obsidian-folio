@@ -81,14 +81,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': 'Stop',
 
 		// 通知
-		'noticeNeedFile': 'Open a note first, then turn pages',
+		'noticeNeedFile': 'Open a note first',
 		'noticeNotSupported': 'This view is not a note. Switch to a note, then try again',
 		'noticeLeftClosed': 'Left pane closed, stop following',
 		'noticeRightClosed': 'Right pane closed, stop following',
 		'noticeStopped': 'Synchronized reading stopped',
 		'noticeDualStarted': 'Dual pane mode started',
 		'noticeTripleStarted': 'Triple pane mode started',
-		'noticeNotActive': 'Not syncing · click the ribbon icon',
+		'noticeNotActive': 'Not syncing · click ribbon',
 		'noticeTripleDowngraded': 'Left pane closed, switched to dual pane mode',
 		'noticeStartingDual': 'Starting dual pane mode…',
 		'noticeStartingTriple': 'Starting triple pane mode…',
@@ -153,14 +153,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': '停止',
 
 		// 通知
-		'noticeNeedFile': '请先打开一个笔记，再翻页',
+		'noticeNeedFile': '先打开笔记再翻页',
 		'noticeNotSupported': '当前视图不是笔记，请切换到笔记后再试',
 		'noticeLeftClosed': '左侧窗格已关闭，停止跟随',
 		'noticeRightClosed': '右侧窗格已关闭，停止跟随',
 		'noticeStopped': '同步阅读已停止',
 		'noticeDualStarted': '双栏模式已启动',
 		'noticeTripleStarted': '三栏模式已启动',
-		'noticeNotActive': '未在同步阅读 · 点左侧图标开启',
+		'noticeNotActive': '未同步 · 点左侧图标',
 		'noticeTripleDowngraded': '左侧窗格已关闭，已切换为双栏模式',
 		'noticeStartingDual': '正在启动双栏模式…',
 		'noticeStartingTriple': '正在启动三栏模式…',
@@ -175,8 +175,8 @@ const translations: Record<Language, Record<string, string>> = {
 		
 		// 功能说明
 		'featureSync': '同步滚动',
-		'featureSyncDesc': '主窗格滚动，跟随窗格自动跟随',
-		'featureTripleDesc': '左窗格（前一屏）+ 中窗格（主窗口）+ 右窗格（后一屏）',
+		'featureSyncDesc': '主窗格滚动，跟随栏自动跟随',
+		'featureTripleDesc': '前一屏 + 主窗格 + 后一屏',
 		'featurePageUpDesc': '同时向上滚动一页',
 		'featurePageDownDesc': '同时向下滚动一页',
 		
@@ -225,14 +225,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': '停止',
 
 		// 通知
-		'noticeNeedFile': '請先開啟一個筆記，再翻頁',
+		'noticeNeedFile': '先開啟筆記再翻頁',
 		'noticeNotSupported': '目前檢視不是筆記，請切換到筆記後再試',
 		'noticeLeftClosed': '左側窗格已關閉，停止跟隨',
 		'noticeRightClosed': '右側窗格已關閉，停止跟隨',
 		'noticeStopped': '同步閱讀已停止',
 		'noticeDualStarted': '雙欄模式已啟動',
 		'noticeTripleStarted': '三欄模式已啟動',
-		'noticeNotActive': '未在同步閱讀 · 點左側圖示開啟',
+		'noticeNotActive': '未同步 · 點左側圖示',
 		'noticeTripleDowngraded': '左側窗格已關閉，已切換為雙欄模式',
 		'noticeStartingDual': '正在啟動雙欄模式…',
 		'noticeStartingTriple': '正在啟動三欄模式…',
@@ -247,8 +247,8 @@ const translations: Record<Language, Record<string, string>> = {
 		
 		// 功能說明
 		'featureSync': '同步捲動',
-		'featureSyncDesc': '主窗格捲動，跟隨窗格自動跟隨',
-		'featureTripleDesc': '左窗格（前一屏）+ 中窗格（主視窗）+ 右窗格（後一屏）',
+		'featureSyncDesc': '主窗格捲動，跟隨欄自動跟隨',
+		'featureTripleDesc': '前一屏 + 主窗格 + 後一屏',
 		'featurePageUpDesc': '同時向上捲動一頁',
 		'featurePageDownDesc': '同時向下捲動一頁',
 		
@@ -298,14 +298,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': '停止',
 
 		// 通知
-		'noticeNeedFile': 'ノートを開いてからページを送ってください',
+		'noticeNeedFile': 'ノートを開いてからページ送り',
 		'noticeNotSupported': 'このビューはノートではありません。ノートに切り替えてから再試行してください',
 		'noticeLeftClosed': '左ペインが閉じられました',
 		'noticeRightClosed': '右ペインが閉じられました',
 		'noticeStopped': '同期読み込みを停止しました',
 		'noticeDualStarted': '2ペインモードを開始しました',
 		'noticeTripleStarted': '3ペインモードを開始しました',
-		'noticeNotActive': '同期中ではありません · リボンから開始',
+		'noticeNotActive': '未同期 · リボンをクリック',
 		'noticeTripleDowngraded': '左ペインが閉じられたため、2ペインモードに切り替えました',
 		'noticeStartingDual': '2ペインモードを開始しています…',
 		'noticeStartingTriple': '3ペインモードを開始しています…',
@@ -371,14 +371,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': '중지',
 
 		// 알림
-		'noticeNeedFile': '노트를 연 뒤 페이지를 넘기세요',
+		'noticeNeedFile': '노트 연 뒤 페이지 넘기기',
 		'noticeNotSupported': '현재 보기는 노트가 아닙니다. 노트로 전환한 뒤 다시 시도하세요',
 		'noticeLeftClosed': '왼쪽 창이 닫혔습니다',
 		'noticeRightClosed': '오른쪽 창이 닫혔습니다',
 		'noticeStopped': '동기화 읽기가 중지되었습니다',
 		'noticeDualStarted': '2창 모드가 시작되었습니다',
 		'noticeTripleStarted': '3창 모드가 시작되었습니다',
-		'noticeNotActive': '동기화 중 아님 · 리본 아이콘 클릭',
+		'noticeNotActive': '미동기 · 리본 클릭',
 		'noticeTripleDowngraded': '왼쪽 창이 닫혀 2창 모드로 전환했습니다',
 		'noticeStartingDual': '2창 모드를 시작하는 중…',
 		'noticeStartingTriple': '3창 모드를 시작하는 중…',
@@ -444,14 +444,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': 'Arrêter',
 
 		// Notifications
-		'noticeNeedFile': 'Ouvrez une note avant de tourner les pages',
+		'noticeNeedFile': 'Ouvrez une note pour tourner',
 		'noticeNotSupported': "Cette vue n'est pas une note. Passez sur une note puis réessayez",
 		'noticeLeftClosed': 'Volet gauche fermé',
 		'noticeRightClosed': 'Volet droit fermé',
 		'noticeStopped': 'Lecture synchronisée arrêtée',
 		'noticeDualStarted': 'Mode 2 volets activé',
 		'noticeTripleStarted': 'Mode 3 volets activé',
-		'noticeNotActive': 'Pas synchronisé · cliquez sur le ruban',
+		'noticeNotActive': 'Pas synchro · cliquez ruban',
 		'noticeTripleDowngraded': 'Volet gauche fermé, passage en mode 2 volets',
 		'noticeStartingDual': 'Activation du mode 2 volets…',
 		'noticeStartingTriple': 'Activation du mode 3 volets…',
@@ -517,14 +517,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': 'Stoppen',
 
 		// Benachrichtigungen
-		'noticeNeedFile': 'Öffnen Sie eine Notiz, bevor Sie blättern',
+		'noticeNeedFile': 'Erst Notiz öffnen, dann blättern',
 		'noticeNotSupported': 'Diese Ansicht ist keine Notiz. Wechseln Sie zu einer Notiz und versuchen Sie es erneut',
 		'noticeLeftClosed': 'Linkes Fenster geschlossen',
 		'noticeRightClosed': 'Rechtes Fenster geschlossen',
 		'noticeStopped': 'Synchronisiertes Lesen gestoppt',
 		'noticeDualStarted': '2-Fenster-Modus gestartet',
 		'noticeTripleStarted': '3-Fenster-Modus gestartet',
-		'noticeNotActive': 'Nicht synchron · Ribbon-Symbol klicken',
+		'noticeNotActive': 'Nicht synchron · Ribbon klicken',
 		'noticeTripleDowngraded': 'Linkes Fenster geschlossen, auf 2-Fenster-Modus umgeschaltet',
 		'noticeStartingDual': '2-Fenster-Modus wird gestartet…',
 		'noticeStartingTriple': '3-Fenster-Modus wird gestartet…',
@@ -590,14 +590,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': 'Detener',
 
 		// Notificaciones
-		'noticeNeedFile': 'Abre una nota antes de pasar de página',
+		'noticeNeedFile': 'Abre una nota para pasar',
 		'noticeNotSupported': 'Esta vista no es una nota. Cambia a una nota y vuelve a intentarlo',
 		'noticeLeftClosed': 'Panel izquierdo cerrado',
 		'noticeRightClosed': 'Panel derecho cerrado',
 		'noticeStopped': 'Lectura sincronizada detenida',
 		'noticeDualStarted': 'Modo 2 paneles iniciado',
 		'noticeTripleStarted': 'Modo 3 paneles iniciado',
-		'noticeNotActive': 'Sin sincronizar · clic en la cinta',
+		'noticeNotActive': 'Sin sincronizar · cinta',
 		'noticeTripleDowngraded': 'Panel izquierdo cerrado, cambiado a modo 2 paneles',
 		'noticeStartingDual': 'Iniciando modo 2 paneles…',
 		'noticeStartingTriple': 'Iniciando modo 3 paneles…',
@@ -663,14 +663,14 @@ const translations: Record<Language, Record<string, string>> = {
 		'menuStop': 'إيقاف',
 
 		// الإشعارات
-		'noticeNeedFile': 'افتح ملاحظة أولاً ثم انتقل بين الصفحات',
+		'noticeNeedFile': 'افتح ملاحظة أولاً للتنقل',
 		'noticeNotSupported': 'هذا العرض ليس ملاحظة. انتقل إلى ملاحظة ثم حاول مرة أخرى',
 		'noticeLeftClosed': 'تم إغلاق النافذة اليسرى',
 		'noticeRightClosed': 'تم إغلاق النافذة اليمنى',
 		'noticeStopped': 'تم إيقاف القراءة المتزامنة',
 		'noticeDualStarted': 'تم تشغيل وضع نافذتين',
 		'noticeTripleStarted': 'تم تشغيل وضع ثلاث نوافذ',
-		'noticeNotActive': 'غير متزامن · انقر على أيقونة الشريط',
+		'noticeNotActive': 'غير متزامن · أيقونة الشريط',
 		'noticeTripleDowngraded': 'تم إغلاق النافذة اليسرى، وتم التبديل إلى وضع نافذتين',
 		'noticeStartingDual': 'جارٍ تشغيل وضع نافذتين…',
 		'noticeStartingTriple': 'جارٍ تشغيل وضع ثلاث نوافذ…',
