@@ -229,8 +229,16 @@
 
 .multifolio-follow-badge-text,
 .multifolio-pane-role-text {
+	flex: 0 1 auto;
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+/* 窄窗格：徽标文字整体隐藏，只留图标（aria-label / title 提供完整文案） */
+.workspace-leaf.multifolio-compact-header .multifolio-follow-badge-text,
+.workspace-leaf.multifolio-compact-header .multifolio-pane-role-text {
+	display: none;
 }
 
 .workspace-leaf[data-follow-mode] .view-header-title {

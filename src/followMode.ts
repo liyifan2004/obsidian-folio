@@ -38,6 +38,9 @@ const PANE_ROLE_ICONS: Record<PaneRole, string> = {
 
 type EdgeSide = 'start' | 'end';
 
+/** 窗格宽度低于该值时头部徽标只留图标（文字放不下时整体隐藏，避免半截文字）。 */
+const COMPACT_HEADER_WIDTH = 240;
+
 /**
  * Return a copy of a markdown view state with `mode` replaced.
  *
@@ -458,6 +461,7 @@ export class DualPaneFollowMode {
 					// 重新计算同步
 					this.forceSyncAll();
 					this.isResizing = false;
+					this.updateActivePaneHighlight();
 				}
 			}, 150);
 		});
@@ -1039,7 +1043,7 @@ export class DualPaneFollowMode {
 			const roleText = t(PANE_ROLE_KEYS[role]);
 			const roleBadge = metaEl.createSpan({
 				cls: 'multifolio-pane-role',
-				attr: { 'aria-label': roleText, 'data-role': role },
+				attr: { 'aria-label': roleText, title: roleText, 'data-role': role },
 			});
 			const roleIconEl = roleBadge.createSpan('multifolio-pane-role-icon');
 			setIcon(roleIconEl, PANE_ROLE_ICONS[role]);
@@ -1048,7 +1052,7 @@ export class DualPaneFollowMode {
 			const followText = t('followBadge');
 			const followBadge = metaEl.createSpan({
 				cls: 'multifolio-follow-badge',
-				attr: { 'aria-label': followText, 'data-follow-side': role },
+				attr: { 'aria-label': followText, title: followText, 'data-follow-side': role },
 			});
 			const followIconEl = followBadge.createSpan('multifolio-follow-badge-icon');
 			setIcon(followIconEl, 'link');
@@ -1072,7 +1076,7 @@ export class DualPaneFollowMode {
 		const badge = tabHeaderEl.createSpan({
 			cls: 'multifolio-tab-role',
 			text: roleText,
-			attr: { 'aria-label': roleText, 'data-role': role },
+			attr: { 'aria-label': roleText, title: roleText, 'data-role': role },
 		});
 		const titleEl = tabHeaderEl.querySelector<HTMLElement>('.workspace-tab-header-inner-title');
 		if (titleEl?.parentElement) {
@@ -1106,7 +1110,12 @@ export class DualPaneFollowMode {
 			if (!leaf || !this.isLeafValid(leaf)) continue;
 			try {
 				const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
-				if (leafEl) leafEl.toggleClass('multifolio-pane-active', leaf === activeLeaf);
+				if (leafEl) {
+					leafEl.toggleClass('multifolio-pane-active', leaf === activeLeaf);
+					// 窄窗格（如窄三栏 200px）头部空间不足：徽标只留图标，避免半截文字
+					const compact = leafEl.getBoundingClientRect().width < COMPACT_HEADER_WIDTH;
+					leafEl.toggleClass('multifolio-compact-header', compact);
+				}
 			} catch {
 				// 高亮失败不影响同步
 			}
@@ -1314,6 +1323,7 @@ export class DualPaneFollowMode {
 			try {
 				const leafEl = leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf');
 				leafEl?.removeClass('multifolio-pane-active');
+				leafEl?.removeClass('multifolio-compact-header');
 			} catch {
 				// 清理失败不影响停止流程
 			}
@@ -1360,6 +1370,7 @@ export class DualPaneFollowMode {
 			if (leafEl) {
 				leafEl.removeAttribute('data-follow-mode');
 				leafEl.removeClass('multifolio-pane-active');
+				leafEl.removeClass('multifolio-compact-header');
 			}
 			this.removeTabRoleBadge(leaf);
 		} catch {
