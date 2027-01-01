@@ -182,9 +182,11 @@ export class DualPaneFollowMode {
 			// 等待内容完全渲染后恢复位置
 			await this.waitAndRestoreScroll();
 
-			// 成功状态由常驻元素接手（ribbon 字形、角色徽标、跟随标记），
-			// 不再弹持续 3 秒的成功 Notice —— 它会盖住右栏标签页选项按钮。
-			startingNotice.hide();
+			// 操作反馈：启动完成后把「正在启动…」替换为成功提示并短暂保留
+			const modeText = mode === 'triple' ? t('noticeTripleStarted') : t('noticeDualStarted');
+			startingNotice.setMessage(modeText);
+			const noticeToHide = startingNotice;
+			window.setTimeout(() => noticeToHide.hide(), 3000);
 			this.updateActivePaneHighlight();
 			return true;
 
@@ -1031,19 +1033,22 @@ export class DualPaneFollowMode {
 		if (!headerEl) return;
 		headerEl.querySelectorAll('.multifolio-pane-meta').forEach((el) => el.remove());
 		const metaEl = headerEl.createDiv('multifolio-pane-meta');
-		const roleText = t(PANE_ROLE_KEYS[role]);
-		const roleBadge = metaEl.createSpan({
-			cls: 'multifolio-pane-role',
-			attr: { 'aria-label': roleText, 'data-role': role },
-		});
-		const roleIconEl = roleBadge.createSpan('multifolio-pane-role-icon');
-		setIcon(roleIconEl, PANE_ROLE_ICONS[role]);
-		roleBadge.createSpan({ cls: 'multifolio-pane-role-text', text: roleText });
-		if (role !== 'main') {
+		if (role === 'main') {
+			// 主窗格显示角色徽标；跟随窗格只显示「跟随主栏」标记，
+			// 方向/角色由标签页徽标承担，窄三栏标题不再被两个徽标挤掉。
+			const roleText = t(PANE_ROLE_KEYS[role]);
+			const roleBadge = metaEl.createSpan({
+				cls: 'multifolio-pane-role',
+				attr: { 'aria-label': roleText, 'data-role': role },
+			});
+			const roleIconEl = roleBadge.createSpan('multifolio-pane-role-icon');
+			setIcon(roleIconEl, PANE_ROLE_ICONS[role]);
+			roleBadge.createSpan({ cls: 'multifolio-pane-role-text', text: roleText });
+		} else {
 			const followText = t('followBadge');
 			const followBadge = metaEl.createSpan({
 				cls: 'multifolio-follow-badge',
-				attr: { 'aria-label': followText },
+				attr: { 'aria-label': followText, 'data-follow-side': role },
 			});
 			const followIconEl = followBadge.createSpan('multifolio-follow-badge-icon');
 			setIcon(followIconEl, 'link');
@@ -1105,6 +1110,56 @@ export class DualPaneFollowMode {
 			} catch {
 				// 高亮失败不影响同步
 			}
+		}
+		this.updateSeamMarks();
+	}
+
+	/**
+	 * 给窗格间的分隔把手加 `.multifolio-seam`，CSS 用强调色画出跟随关系接缝。
+	 * 按几何位置匹配（把手右缘贴着某个参与窗格的右缘），不依赖宿主的 DOM 嵌套层级；
+	 * 最右侧窗格的外缘把手不标色。
+	 */
+	private updateSeamMarks(): void {
+		const leaves = [this.mainLeaf, this.leftFollowLeaf, this.rightFollowLeaf].filter(
+			(leaf): leaf is WorkspaceLeaf => !!leaf && this.isLeafValid(leaf)
+		);
+		if (leaves.length === 0) return;
+		try {
+			const doc = leaves[0].view.containerEl.ownerDocument ?? activeDocument;
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle.multifolio-seam')
+				.forEach((handle) => handle.removeClass('multifolio-seam'));
+			const leafRects = leaves
+				.map((leaf) => leaf.view.containerEl.closest<HTMLElement>('.workspace-leaf')?.getBoundingClientRect())
+				.filter((rect): rect is DOMRect => !!rect && rect.width > 0);
+			if (leafRects.length === 0) return;
+			const maxRight = Math.max(...leafRects.map((rect) => rect.right));
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle').forEach((handle) => {
+				const rect = handle.getBoundingClientRect();
+				if (rect.width === 0 || rect.height === 0) return;
+				// 最右侧窗格的外缘不是接缝，不标色
+				if (rect.right >= maxRight - 1) return;
+				const matches = leafRects.some((leafRect) =>
+					Math.abs(rect.right - leafRect.right) <= 4 ||
+					Math.abs(rect.left - leafRect.right) <= 4
+				);
+				if (matches) handle.addClass('multifolio-seam');
+			});
+		} catch {
+			// 接缝标记失败不影响同步
+		}
+	}
+
+	/** 清除所有接缝把手标记。 */
+	private clearSeamMarks(): void {
+		try {
+			const doc = this.mainLeaf?.view.containerEl.ownerDocument
+				?? this.rightFollowLeaf?.view.containerEl.ownerDocument
+				?? this.leftFollowLeaf?.view.containerEl.ownerDocument
+				?? activeDocument;
+			doc.querySelectorAll<HTMLElement>('.workspace-leaf-resize-handle.multifolio-seam')
+				.forEach((handle) => handle.removeClass('multifolio-seam'));
+		} catch {
+			// 清理失败不影响停止流程
 		}
 	}
 
@@ -1250,7 +1305,8 @@ export class DualPaneFollowMode {
 			this.resizeDebounceTimer = null;
 		}
 
-		// 边界占位与活动高亮始终收起（即使保留窗格标记供重载识别）
+		// 边界占位、活动高亮与接缝色带始终收起（即使保留窗格标记供重载识别）
+		this.clearSeamMarks();
 		this.setEdgePlaceholder(this.leftFollowLeaf, 'start', false);
 		this.setEdgePlaceholder(this.rightFollowLeaf, 'end', false);
 		for (const leaf of [this.mainLeaf, this.rightFollowLeaf, this.leftFollowLeaf]) {

@@ -64,6 +64,10 @@ export class DualPaneSettingTab extends PluginSettingTab {
 						name: t('settingStatus'),
 						desc: this.statusDescription(),
 						searchable: false,
+						render: (setting: Setting) => {
+							setting.infoEl.empty();
+							this.renderStatus(setting);
+						},
 					},
 					{
 						name: t('settingHowToStart'),
@@ -165,6 +169,21 @@ export class DualPaneSettingTab extends PluginSettingTab {
 				],
 			},
 		];
+	}
+
+	/** 只读状态块：状态点（lucide 图标）+ 当前模式 / 绑定文件。 */
+	private renderStatus(setting: Setting): void {
+		const follow = this.plugin.followMode;
+		const active = !!follow && follow.isFollowing();
+		setting.setClass('multifolio-section');
+		const statusEl = setting.controlEl.createDiv('multifolio-status');
+		statusEl.createDiv({ cls: 'multifolio-status-label', text: t('settingStatus') });
+		const valueEl = statusEl.createDiv('multifolio-status-value');
+		const iconEl = valueEl.createSpan({
+			cls: active ? 'multifolio-status-icon is-active' : 'multifolio-status-icon',
+		});
+		setIcon(iconEl, active ? 'circle-dot' : 'circle');
+		valueEl.createSpan({ cls: 'multifolio-status-text', text: this.statusDescription() });
 	}
 
 	/** 当前跟随状态的只读说明（第一分区）。 */

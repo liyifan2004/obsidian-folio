@@ -121,8 +121,8 @@ describe("声明式设置定义", () => {
 	it("自定义区块用 render 而非 control（它们是说明，不是设置项）", () => {
 		const rendered = allItems().filter((i) => typeof i.render === "function");
 
-		// 命令列表 / 功能说明 / 支持链接 三个自定义区块
-		expect(rendered.length).toBe(3);
+		// 状态块 / 命令列表 / 功能说明 / 支持链接 四个自定义区块
+		expect(rendered.length).toBe(4);
 		for (const r of rendered) {
 			expect(r.control).toBeUndefined();
 			// 说明性内容不该出现在设置搜索结果里

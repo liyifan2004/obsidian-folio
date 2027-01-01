@@ -62,7 +62,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': 'Not active',
 		'statusDual': 'Dual pane',
 		'statusTriple': 'Triple pane',
-		'followBadge': 'Following main pane',
+		'followBadge': 'Follows main',
 		'edgeAtStart': 'Start of document',
 		'edgeAtEnd': 'End of document',
 
@@ -348,7 +348,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': '비활성',
 		'statusDual': '2창 모드',
 		'statusTriple': '3창 모드',
-		'followBadge': '메인 창 따라가기',
+		'followBadge': '메인 따라가기',
 		'edgeAtStart': '문서의 시작',
 		'edgeAtEnd': '문서의 끝',
 
@@ -420,7 +420,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': 'Inactif',
 		'statusDual': 'Mode 2 volets',
 		'statusTriple': 'Mode 3 volets',
-		'followBadge': 'Suit le volet principal',
+		'followBadge': 'Suit le principal',
 		'edgeAtStart': 'Début du document',
 		'edgeAtEnd': 'Fin du document',
 
@@ -492,7 +492,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': 'Nicht aktiv',
 		'statusDual': '2-Fenster-Modus',
 		'statusTriple': '3-Fenster-Modus',
-		'followBadge': 'Folgt dem Hauptfenster',
+		'followBadge': 'Folgt Haupt',
 		'edgeAtStart': 'Anfang des Dokuments',
 		'edgeAtEnd': 'Ende des Dokuments',
 
@@ -564,7 +564,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': 'Inactivo',
 		'statusDual': 'Modo 2 paneles',
 		'statusTriple': 'Modo 3 paneles',
-		'followBadge': 'Sigue al panel principal',
+		'followBadge': 'Sigue principal',
 		'edgeAtStart': 'Inicio del documento',
 		'edgeAtEnd': 'Fin del documento',
 
@@ -636,7 +636,7 @@ const translations: Record<Language, Record<string, string>> = {
 		'statusInactive': 'غير مفعّل',
 		'statusDual': 'وضع نافذتين',
 		'statusTriple': 'وضع ثلاث نوافذ',
-		'followBadge': 'يتبع النافذة الرئيسية',
+		'followBadge': 'يتبع الرئيسية',
 		'edgeAtStart': 'بداية المستند',
 		'edgeAtEnd': 'نهاية المستند',
 

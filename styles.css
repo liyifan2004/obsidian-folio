@@ -143,6 +143,40 @@
 	display: inline-flex;
 }
 
+/* 只读状态块（第一分区） */
+.multifolio-status {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+	width: 100%;
+	text-align: start;
+}
+
+.multifolio-status-label {
+	color: var(--text-normal);
+}
+
+.multifolio-status-value {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.multifolio-status-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--text-muted);
+	opacity: 1;
+
+	--icon-size: var(--icon-xs);
+	--icon-stroke: var(--icon-xs-stroke-width);
+}
+
+.multifolio-status-icon.is-active {
+	color: var(--interactive-accent);
+}
+
 /* ==================== 激活态 ==================== */
 
 .side-dock-ribbon-action.multifolio-ribbon-active {
@@ -151,33 +185,52 @@
 
 /* ==================== 窗格角色与跟随标记 ==================== */
 
+.workspace-leaf[data-follow-mode] .view-header {
+	gap: var(--size-4-1);
+	padding: 0 var(--size-4-1);
+}
+
 .multifolio-pane-meta {
 	display: inline-flex;
 	align-items: center;
-	flex: 0 0 auto;
+	flex: 0 1 auto;
 	gap: var(--size-4-1);
+	min-width: 0;
 }
 
 .multifolio-pane-role,
 .multifolio-follow-badge {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--size-4-1);
-	padding: 0 var(--size-4-1);
+	gap: var(--size-2-1);
+	padding: 0 var(--size-2-1);
 	border-radius: var(--radius-s);
 	background: var(--background-modifier-border);
 	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
 	color: var(--text-muted);
 	white-space: nowrap;
+	min-width: 0;
 }
 
 .multifolio-pane-role-icon,
 .multifolio-follow-badge-icon {
 	display: inline-flex;
+	flex: 0 0 auto;
+	opacity: 1;
+
+	--icon-size: var(--icon-xs);
+	--icon-stroke: var(--icon-xs-stroke-width);
 }
 
 .multifolio-follow-badge {
 	background: transparent;
+}
+
+.multifolio-follow-badge-text,
+.multifolio-pane-role-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .workspace-leaf[data-follow-mode] .view-header-title {
@@ -197,13 +250,13 @@
 	display: inline-flex;
 	align-items: center;
 	flex: 0 0 auto;
-	margin-inline-end: var(--size-4-1);
-	padding: 0 var(--size-4-1);
+	margin-inline-start: var(--size-2-1);
+	padding: 0 var(--size-2-1);
 	border-radius: var(--radius-s);
 	background: var(--background-modifier-border);
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
-	line-height: 1.4;
+	line-height: 1.2;
 	white-space: nowrap;
 }
 
@@ -219,9 +272,14 @@
 	color: var(--text-normal);
 }
 
-/* 跟随窗格分隔线：使用边框变量，主题自动跟随 */
-.workspace-split[data-multifolio-split] > .workspace-leaf-resize-handle {
-	border-color: var(--background-modifier-border);
+/* 跟随窗格分隔线：语义化强调色带（跟随关系锚点）
+ * 默认主题对比度：深色 #937bda / #1c1c1c ≈ 4.94:1，浅色 #8a5cf5 / #ffffff ≈ 4.26:1。
+ * `.multifolio-seam` 由 followMode 按几何位置标在窗格间的 resize handle 上。
+ */
+.workspace-leaf-resize-handle.multifolio-seam,
+.workspace-leaf-resize-handle.multifolio-seam:hover {
+	background-color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
 }
 
 /* ==================== 跟随窗格边界占位 ==================== */
@@ -239,7 +297,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--size-4-2);
-	color: var(--text-faint);
+	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 	pointer-events: none;
 }
@@ -250,6 +308,8 @@
 
 .multifolio-edge-icon {
 	display: inline-flex;
+	color: var(--text-muted);
+	opacity: 1;
 }
 
 .multifolio-edge-at-start .markdown-preview-view,

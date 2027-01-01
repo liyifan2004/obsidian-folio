@@ -28,9 +28,10 @@
 ## Visual Indicators
 
 - **Role badges** — every pane shows a role badge (main / left / right) in the view header and a matching badge on its tab, so same-named tabs are easy to tell apart
-- **Follow badge** — follower panes show a link icon with "Following main pane" in the view header
+- **Follow badge** — follower panes show a link icon with "Follows main" in the view header
+- **Seam** — the divider between the panes uses the accent color as a semantic follow-relation band
 - **Active pane** — the focused pane's title and role badge use normal text color; other panes stay muted
-- **Document edges** — when a follower has no content before or after the main pane, it shows "Start of document" / "End of document" instead of repeating the main pane's text
+- **Document edges** — when a follower has no content before or after the main pane, it shows "Start of document" / "End of document" (secondary text color, readable contrast) instead of repeating the main pane's text
 - **Status bar clearance** — the right follower reserves bottom space so its last line is not covered by the status bar
 
 ## Easy Controls

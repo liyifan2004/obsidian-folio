@@ -42,6 +42,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'toggle-dual-pane',
 			name: t('cmdToggle'),
+			icon: 'columns',
 			callback: () => this.toggleMode('dual')
 		});
 
@@ -49,30 +50,41 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'toggle-triple-pane',
 			name: t('cmdToggleTriple'),
+			icon: 'layout-grid',
 			callback: () => this.toggleMode('triple')
 		});
 
-		// 停止同步命令：只在同步阅读进行中出现在命令面板里，热键误触时静默返回
+		// 停止同步命令：未激活时不出现在命令面板里；从热键或自动化执行时给出说明性提示
 		this.addCommand({
 			id: 'stop-follow-mode',
 			name: t('cmdStop'),
+			icon: 'square',
 			checkCallback: (checking: boolean) => {
-				if (!this.followMode.isFollowing()) return false;
-				if (!checking) this.followMode.stopFollowMode();
+				if (checking) return this.followMode.isFollowing();
+				if (!this.followMode.isFollowing()) {
+					new Notice(t('noticeNotActive'));
+					return false;
+				}
+				this.followMode.stopFollowMode();
 				return true;
 			}
 		});
 
-		// 翻页命令：没有 markdown 视图时不出现在命令面板里，热键误触时静默返回
+		// 翻页命令：没有 markdown 视图时不出现在命令面板里；直接执行时提示先打开笔记
 		const hasMarkdownView = (): boolean =>
 			this.app.workspace.getActiveViewOfType(MarkdownView) !== null;
 
 		this.addCommand({
 			id: 'page-up',
 			name: t('cmdPageUp'),
+			icon: 'arrow-up',
 			checkCallback: (checking: boolean) => {
-				if (!hasMarkdownView()) return false;
-				if (!checking) this.followMode.pageScroll('up');
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('up');
 				return true;
 			}
 		});
@@ -80,9 +92,14 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'page-down',
 			name: t('cmdPageDown'),
+			icon: 'arrow-down',
 			checkCallback: (checking: boolean) => {
-				if (!hasMarkdownView()) return false;
-				if (!checking) this.followMode.pageScroll('down');
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
+				}
+				this.followMode.pageScroll('down');
 				return true;
 			}
 		});
@@ -90,12 +107,15 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'double-page-up',
 			name: t('cmdDoublePageUp'),
+			icon: 'chevrons-up',
 			checkCallback: (checking: boolean) => {
-				if (!hasMarkdownView()) return false;
-				if (!checking) {
-					this.followMode.pageScroll('up');
-					window.setTimeout(() => this.followMode.pageScroll('up'), 50);
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
 				}
+				this.followMode.pageScroll('up');
+				window.setTimeout(() => this.followMode.pageScroll('up'), 50);
 				return true;
 			}
 		});
@@ -103,12 +123,15 @@ export default class DualPaneSyncPlugin extends Plugin {
 		this.addCommand({
 			id: 'double-page-down',
 			name: t('cmdDoublePageDown'),
+			icon: 'chevrons-down',
 			checkCallback: (checking: boolean) => {
-				if (!hasMarkdownView()) return false;
-				if (!checking) {
-					this.followMode.pageScroll('down');
-					window.setTimeout(() => this.followMode.pageScroll('down'), 50);
+				if (checking) return hasMarkdownView();
+				if (!hasMarkdownView()) {
+					new Notice(t('noticeNeedFile'));
+					return false;
 				}
+				this.followMode.pageScroll('down');
+				window.setTimeout(() => this.followMode.pageScroll('down'), 50);
 				return true;
 			}
 		});
