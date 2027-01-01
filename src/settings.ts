@@ -156,6 +156,7 @@ export class DualPaneSettingTab extends PluginSettingTab {
 			{
 				type: 'group',
 				heading: t('support'),
+				cls: 'multifolio-settings-last-group',
 				items: [
 					{
 						name: t('support'),

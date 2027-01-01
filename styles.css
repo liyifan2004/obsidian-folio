@@ -30,9 +30,9 @@
 
 /* 命令列表：可点按钮行，点击跳到 Obsidian 快捷键设置并定位命令 */
 .multifolio-commands {
-	display: flex;
-	flex-direction: column;
-	gap: var(--size-4-1);
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: var(--size-4-1) var(--size-4-2);
 	width: 100%;
 }
 
@@ -68,6 +68,10 @@
 
 .multifolio-command-name {
 	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .multifolio-command-hint {
@@ -141,6 +145,11 @@
 
 .multifolio-link-icon {
 	display: inline-flex;
+}
+
+/* 设置页内容底部留白（最后分组） */
+.multifolio-settings-last-group {
+	padding-bottom: var(--size-4-8);
 }
 
 /* 只读状态块（第一分区） */
@@ -268,6 +277,15 @@
 	white-space: nowrap;
 }
 
+/* 窄标签页：隐藏标题只留角色徽标，避免退化成「n..」 */
+.workspace-tab-header.multifolio-tab-compact .workspace-tab-header-inner-title {
+	display: none;
+}
+
+.workspace-tab-header.multifolio-tab-compact .multifolio-tab-role {
+	margin-inline-start: 0;
+}
+
 .workspace-tab-header.multifolio-tab-marked .workspace-tab-header-inner-title {
 	color: var(--text-muted);
 }
@@ -280,6 +298,7 @@
 	color: var(--text-normal);
 }
 
+
 /* 跟随窗格分隔线：语义化强调色带（跟随关系锚点）
  * 默认主题对比度：深色 #937bda / #1c1c1c ≈ 4.94:1，浅色 #8a5cf5 / #ffffff ≈ 4.26:1。
  * `.multifolio-seam` 由 followMode 按几何位置标在窗格间的 resize handle 上。
@@ -289,6 +308,7 @@
 	background-color: var(--interactive-accent);
 	border-color: var(--interactive-accent);
 }
+
 
 /* ==================== 跟随窗格边界占位 ==================== */
 
@@ -325,6 +345,47 @@
 .multifolio-edge-at-start .cm-scroller,
 .multifolio-edge-at-end .cm-scroller {
 	visibility: hidden;
+}
+
+/* ==================== 窄窗格正文排版 ==================== */
+
+/* 窄三栏（185px）收窄正文左右留白与字号，H1 不落孤字 */
+.workspace-leaf.multifolio-compact-header .markdown-preview-view {
+	padding: var(--size-4-3);
+	font-size: var(--font-ui-medium);
+}
+
+.workspace-leaf.multifolio-compact-header .markdown-preview-view h1 {
+	font-size: calc(var(--h1-size) * 0.78);
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.workspace-leaf.multifolio-compact-header .markdown-source-view .cm-content {
+	padding-inline: var(--size-4-2);
+}
+
+/* 空白标签页里的 MultiFolio 轻提示 */
+.multifolio-empty-hint {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-4);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	text-align: start;
+}
+
+.multifolio-empty-hint-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--text-muted);
+	opacity: 1;
+
+	--icon-size: var(--icon-xs);
+	--icon-stroke: var(--icon-xs-stroke-width);
 }
 
 /* 右侧跟随栏底部为宿主状态栏留出空间，末行不再被遮挡 */

@@ -24,6 +24,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 	followMode: DualPaneFollowMode;
 	private ribbonEl: HTMLElement | null = null;
 	private settingTab: DualPaneSettingTab | null = null;
+	private emptyHintTimer: number | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -153,6 +154,42 @@ export default class DualPaneSyncPlugin extends Plugin {
 			void this.saveSettings();
 			new Notice(t('noticeIntro'), 8000);
 		}
+
+		// 空白标签页里的轻提示：跟随工作区变化更新（稍作延迟，等空状态 DOM 渲染完）
+		this.app.workspace.onLayoutReady(() => this.scheduleEmptyWorkspaceHint());
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.scheduleEmptyWorkspaceHint()));
+		this.registerEvent(this.app.workspace.on('file-open', () => this.scheduleEmptyWorkspaceHint()));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.scheduleEmptyWorkspaceHint()));
+	}
+
+	/** 延迟刷新空白页轻提示，避免 layout-change 接连触发时反复重排。 */
+	private scheduleEmptyWorkspaceHint(): void {
+		if (this.emptyHintTimer !== null) window.clearTimeout(this.emptyHintTimer);
+		this.emptyHintTimer = window.setTimeout(() => {
+			this.emptyHintTimer = null;
+			this.updateEmptyWorkspaceHint();
+		}, 80);
+	}
+
+	/** 在空白标签页的空状态下方放一行 MultiFolio 上手轻提示（不注入其它视图）。 */
+	private updateEmptyWorkspaceHint(): void {
+		try {
+			const doc = activeDocument;
+			doc.querySelectorAll<HTMLElement>('.multifolio-empty-hint').forEach((el) => el.remove());
+			if (this.followMode?.isFollowing()) return;
+			const contents = Array.from(
+				doc.querySelectorAll<HTMLElement>('.workspace-leaf-content[data-type="empty"] .view-content')
+			);
+			for (const content of contents) {
+				const container = content.querySelector<HTMLElement>('.empty-state-container') ?? content;
+				const hintEl = container.createDiv({ cls: 'multifolio-empty-hint' });
+				const iconEl = hintEl.createSpan('multifolio-empty-hint-icon');
+				setIcon(iconEl, 'columns');
+				hintEl.createSpan({ cls: 'multifolio-empty-hint-text', text: t('emptyHint') });
+			}
+		} catch {
+			// 轻提示失败不影响插件其余功能
+		}
 	}
 
 	onunload() {
@@ -160,6 +197,11 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (this.followMode) {
 			this.followMode.destroy();
 		}
+		if (this.emptyHintTimer !== null) {
+			window.clearTimeout(this.emptyHintTimer);
+			this.emptyHintTimer = null;
+		}
+		activeDocument.querySelectorAll<HTMLElement>('.multifolio-empty-hint').forEach((el) => el.remove());
 		this.settingTab = null;
 	}
 
@@ -186,6 +228,7 @@ export default class DualPaneSyncPlugin extends Plugin {
 		if (this.settingTab?.containerEl?.isConnected) {
 			this.settingTab.update();
 		}
+		this.updateEmptyWorkspaceHint();
 	}
 
 	/**

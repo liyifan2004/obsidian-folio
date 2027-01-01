@@ -41,6 +41,9 @@ type EdgeSide = 'start' | 'end';
 /** 窗格宽度低于该值时头部徽标只留图标（文字放不下时整体隐藏，避免半截文字）。 */
 const COMPACT_HEADER_WIDTH = 240;
 
+/** 标签页宽度低于该值时隐藏标题，只保留角色徽标。 */
+const COMPACT_TAB_WIDTH = 150;
+
 /**
  * Return a copy of a markdown view state with `mode` replaced.
  *
@@ -140,7 +143,7 @@ export class DualPaneFollowMode {
 
 			let activeLeaf = opts?.mainLeaf ?? this.workspace.getMostRecentLeaf();
 			if (!activeLeaf) {
-				new Notice(t('noticeNeedFile'));
+				new Notice(t('noticeNotSupported'));
 				return false;
 			}
 
@@ -1089,6 +1092,7 @@ export class DualPaneFollowMode {
 		const tabHeaderEl = (leaf as unknown as { tabHeaderEl?: HTMLElement }).tabHeaderEl;
 		if (!tabHeaderEl) return;
 		tabHeaderEl.removeClass('multifolio-tab-marked');
+		tabHeaderEl.removeClass('multifolio-tab-compact');
 		tabHeaderEl.querySelectorAll('.multifolio-tab-role').forEach((el) => el.remove());
 	}
 
@@ -1121,6 +1125,23 @@ export class DualPaneFollowMode {
 			}
 		}
 		this.updateSeamMarks();
+		this.updateTabCompactModes();
+	}
+
+	/** 窄标签页隐藏标题只留角色徽标，避免「note-l… / n..」。 */
+	private updateTabCompactModes(): void {
+		const leaves = [this.mainLeaf, this.leftFollowLeaf, this.rightFollowLeaf];
+		for (const leaf of leaves) {
+			if (!leaf) continue;
+			try {
+				const tabHeaderEl = (leaf as unknown as { tabHeaderEl?: HTMLElement }).tabHeaderEl;
+				if (!tabHeaderEl) continue;
+				const width = tabHeaderEl.getBoundingClientRect().width;
+				tabHeaderEl.toggleClass('multifolio-tab-compact', width > 0 && width < COMPACT_TAB_WIDTH);
+			} catch {
+				// 标签页压缩失败不影响同步
+			}
+		}
 	}
 
 	/**
